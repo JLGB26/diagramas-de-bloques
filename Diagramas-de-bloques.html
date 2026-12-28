@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bloques · Álgebra de diagramas de bloques</title>
+<style>:root{--accent:#5143d9;--lav:#eeecff;--mint:#008275;--ink:#17243f;--muted:#60708a;--hair:#dfe4ee;--bg:#f4f6fb;--top:76px;--rail:302px;--card:0 2px 4px #17295004,0 6px 20px #26395a04;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-family:var(--font);color:var(--ink);background:var(--bg);font-synthesis:none}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}body:has(dialog[open]){overflow:hidden}
+button,select{font:inherit;color:inherit;cursor:pointer;background:none;padding:0;border:0}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;transition:background .16s,color .16s,border-color .16s}
+button:disabled,button:disabled:hover{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,label:focus-within{outline:3px solid #867ef3;outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+svg:not(.scheme){flex-shrink:0;display:block}
+h2{font-size:19px;letter-spacing:-.4px;font-weight:680;display:flex;align-items:center;gap:10px}
+h3{font-size:19px;letter-spacing:-.25px;line-height:1.42;font-weight:650}
+p{line-height:1.58;color:#475670;font-size:16px}
+.between,.actions,.meta,.navbtn,.meta span,.stepper,.stephead,.control,.figtop,.figtop>div,.figtop>span,.statusline,.tools,.mtop,.endline{display:flex;align-items:center;gap:10px}
+.between,.figtop,.mtop,.endline{justify-content:space-between}
+.btn,.tiny,.control label,.compare,.menu{border:1px solid #d9deeb;background:white;min-height:44px;border-radius:10px;padding:0 18px;font-size:14px;font-weight:600;color:#34405b;box-shadow:0 1px 2px #15184007}
+.btn:hover,.tiny:not(:disabled):hover,.control label:hover,.compare:hover,.menu:hover{background:#f8f8ff;color:var(--accent);border-color:#bcb6fb}
+.primary,.primary:hover{color:white;background:var(--accent);border:1px solid var(--accent);box-shadow:0 3px 6px #5143d924}
+.primary:hover{background:#4033c5}.primary:active{transform:translateY(1px)}
+.tiny{min-height:35px;height:35px;width:35px;padding:0;border-radius:9px}
+.textbtn{padding:7px 5px;color:var(--muted);font-size:13px}.textbtn:hover{color:var(--accent)}
+.sr{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#bar{position:sticky;top:0;background:white;z-index:3;box-shadow:0 1px 0 var(--hair)}
+.topin,#shell{max-width:1600px;margin:auto;display:flex}
+.topin{height:var(--top);align-items:center;padding-right:3%;gap:16px}
+.brand{font-size:23px;font-weight:740;display:flex;align-items:center;gap:11px;width:calc(var(--rail) - 16px);flex-shrink:0;padding-left:28px;letter-spacing:-.9px}
+nav{display:flex;align-self:stretch;gap:clamp(12px,2.4vw,48px);position:relative;overflow-x:auto;scrollbar-width:none;flex-grow:1;padding:0 10px}
+nav button{flex-shrink:0;font-size:14px;color:#51607b;position:relative;letter-spacing:-.12px}
+nav button:hover,nav button[aria-current]{color:var(--accent)}
+nav button[aria-current]:after{content:"";position:absolute;bottom:0;height:3px;background:var(--accent);width:100%;border-radius:3px 3px 0 0}
+.rules{min-height:38px;flex-shrink:0;padding:0 14px;color:var(--accent);border:1px solid #d9d5fb}
+#rail{width:var(--rail);background:white;flex-shrink:0;display:flex;flex-direction:column;border-right:1px solid var(--hair);height:calc(100dvh - var(--top));position:sticky;top:var(--top);overflow:auto}
+.sidehead{padding:31px 23px 15px}
+.count{font-size:13px;color:#53617b;font-weight:600;min-width:26px;text-align:center;padding:4px 8px;background:#eff2f8;border-radius:8px}
+.control{margin-top:19px;gap:8px}
+.control label{display:flex;gap:8px;align-items:center;position:relative;height:39px;min-height:0;border-radius:9px;padding:0 11px;min-width:0}
+.control label:first-child{flex-grow:1}
+.control label svg{color:#657693}
+.control select{font-size:13px;font-weight:500;appearance:none;min-width:0;flex-grow:1;outline:none}
+.control label:first-child select{position:absolute;inset:0;width:100%;padding:0 27px 0 37px}
+.control label:first-child svg:last-child{margin-left:auto}
+.control .sorting{width:39px;justify-content:center}
+.sorting select{position:absolute;opacity:0;inset:0;width:100%}
+.control .chosen,.sortmsg{background:var(--lav);color:var(--accent);border-color:#e0ddff}
+.sortmsg{font-size:12px;padding:6px 9px;border-radius:8px;margin-top:8px}
+.activities{padding:0 12px 12px}
+.activity{display:flex;text-align:left;align-items:center;gap:12px;width:100%;padding:14px 12px;margin-bottom:3px;border-radius:12px;font-size:14px;font-weight:500}
+.activity:hover{background:#f6f7fb}
+.activity[aria-current]{background:#eeedff;color:#4136bd}
+.number,.stepid{border-radius:10px;display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;font-size:13px;font-weight:650;background:#f0f3f8;color:#52637d;font-variant-numeric:tabular-nums}
+.started .number{box-shadow:inset 0 0 0 1px #b0aafa;color:var(--accent)}
+.activity[aria-current] .number{background:var(--accent);color:white}
+.activity.done .number{background:#ddf6f0;color:var(--mint);box-shadow:none}
+.ainfo{flex-grow:1;min-width:0}
+.ainfo b{display:block;letter-spacing:-.14px;font-weight:600;line-height:1.32}
+.tref{display:block;font-size:11.5px;color:#6b7891;margin-bottom:5px;font-weight:500}
+.tref span{margin:0 1px}
+[aria-current] .tref{color:#6257cf}
+.bars{display:inline-flex;align-items:flex-end;gap:2px;height:14px;min-width:15px;justify-content:center}
+.bars i{width:3.5px;height:5px;border-radius:2px;background:#dce1ec}
+.bars i:nth-child(2){height:9px}.bars i:nth-child(3){height:13px}
+.lev0 i:first-child{background:#069a84}.lev1 i:nth-child(-n+2){background:#cf8114}.lev2 i{background:#d16648}
+.railfoot{margin:auto 24px 0;padding:20px 0 27px;border-top:1px solid var(--hair);font-size:14px}
+.railfoot strong{font-size:13px;color:var(--accent)}.railfoot small{color:var(--muted);font-size:12px}
+.track{height:6px;border-radius:9px;overflow:hidden;background:#e8ebf3;margin:13px 0 8px}.track i{display:block;background:var(--accent);height:100%}
+#stage{min-width:0;flex:1}
+#lesson{width:min(90%,988px);margin:clamp(30px,3vw,54px) auto 44px}
+.menu{display:none}
+.meta{gap:14px;font-size:13px;font-weight:550;color:var(--muted)}
+.meta .ref{color:#5043cc;background:#e8e6ff;border-radius:7px;padding:7px 11px;font-weight:650}
+.meta>i{background:#b4bfd2;width:4px;height:4px;border-radius:50%}
+.meta span{gap:7px}
+.navbtn{gap:14px;font-size:13px;font-weight:600;color:#53617b;font-variant-numeric:tabular-nums}
+.navbtn em{font-style:normal;color:#a6afc0;margin:0 2px}
+h1{font-size:clamp(28px,2.55vw,39px);line-height:1.18;font-weight:735;letter-spacing:-1.25px;margin:17px 0 11px}
+.intro p{letter-spacing:.01px;font-size:17px;max-width:950px}
+.intro{margin-bottom:25px}
+.card{background:white;border:1px solid var(--hair);border-radius:18px;box-shadow:var(--card);overflow:hidden}
+.diagram,.zoomscroll{background-color:white;background-image:radial-gradient(#e1e5f1 .95px,transparent 1.1px);background-size:18px 18px;background-position:50% 50%}
+.diagram{position:relative}
+.figtop{padding:17px 20px 0;gap:4px}
+.figtop>span{gap:8px;font-weight:600;font-size:13px;color:#586985;padding:5px 4px;background:#ffffffed;border-radius:6px}
+.figtop>span svg,.topline h2 svg{color:var(--accent)}
+.compare{font-size:12px;min-height:35px;padding:0 11px;border-radius:9px}
+.figure{min-height:clamp(208px,27vh,309px);display:flex;align-items:center;justify-content:center;padding:8px 3% 30px}
+.scheme{width:100%;display:block;overflow:visible;font-family:var(--font);max-height:clamp(222px,31vh,395px)}
+.scheme .serif{font-family:Georgia,serif}
+.scheme.hero{max-width:775px}
+.given{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;width:100%;font-size:28px;background:transparent}
+.given>.math{background:#ffffffeb;border-radius:14px;padding:6px 15px}
+.given svg{max-width:580px;max-height:116px}
+.both{display:flex;align-items:center;width:100%;gap:1%}
+.both svg:first-child{width:72%}.both .plot{width:27%;padding-left:1%;border-left:1px dashed #dfe4ed}
+.math{display:inline-block;white-space:nowrap;font-family:"Cambria Math",Cambria,"STIX Two Text","Times New Roman",serif;letter-spacing:.02em;line-height:1.32;font-variant-numeric:lining-nums;color:#222958;max-width:100%}
+p .math,.question .math{font-size:1.12em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;align-items:stretch;text-align:center;line-height:1.1;margin:0 .12em;transform:translateY(-.04em);white-space:nowrap}
+.frac>span{padding:.12em .21em;display:block}.frac>span:nth-child(2){border-top:1.35px solid currentColor}.frac .frac{font-size:.87em}
+.guide{margin-top:20px;padding:25px 28px 27px;scroll-margin-top:calc(var(--top) + 10px)}
+.statusline{font-size:13px;color:var(--muted);font-weight:550;gap:13px}
+.segments{display:flex;gap:5px}.segments i{height:6px;width:27px;background:#e6e9f2;border-radius:20px}.segments i.hit{background:#0b9a87}
+.lead{margin:12px 0 20px;font-size:15px;color:#606f86}
+.actions{flex-wrap:wrap;gap:11px}
+.actions .btn{min-height:45px;padding:0 19px}
+.actions .btn.primary{gap:14px}
+.endline{color:#75839a;font-size:12px;padding:22px 4px}
+.question,.stepper,.all{margin-top:19px;border-top:1px solid #e6eaf2;padding-top:16px}
+.question h3{margin:8px 0 16px}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.75px;color:var(--accent);font-weight:650}
+.options{display:grid;gap:9px}
+.options button{border:1px solid #d9dfed;border-radius:11px;justify-content:flex-start;padding:11px 15px;text-align:left;font-size:15px;line-height:1.44;font-weight:500;gap:13px}
+.options button>span:first-child{width:28px;height:28px;background:#efeffb;border-radius:7px;display:grid;place-items:center;color:var(--accent);font-size:13px;font-weight:650;flex-shrink:0}
+.options button:hover{border-color:#b5acf9;background:#f6f6ff}
+.options button.wrong{opacity:1;background:#fff2ee;color:#903426;border-color:#ffc1b4}
+.wrong span:first-child{color:#b43f31!important;background:#ffded7!important}
+.options .math{font-size:19px}
+#feedback:not(:empty),.memo,.note,.pass{display:flex;align-items:flex-start;gap:9px;border-radius:10px;margin-top:15px;font-size:14px;color:#805215;background:#fff7e2;line-height:1.55;padding:13px 16px}
+#feedback svg,.memo svg{margin-top:1px}.memo b{margin-right:6px}
+.grow{flex-grow:1}
+.stepper{gap:8px}
+.stepper button:not(.tiny){min-width:33px;padding:7px 9px;border-radius:8px;color:#526078;background:#f2f4fb;font-size:13px;min-height:33px}
+.stepper button.on{background:var(--accent);color:white}
+.stepper button.passed{color:#087d72;background:#e5f7f3}
+.stepper button:not(.tiny):hover{box-shadow:inset 0 0 0 1px #8679f5}
+.solution{margin:21px 0}
+.solution p{margin:12px 0;font-size:15px}
+.stepid{height:28px;width:28px;border-radius:50%;background:#e2f6f0;color:var(--mint)}
+.success{color:var(--mint)}
+.pass{background:#e8f9f3;color:#047564;align-items:center;margin:0 0 10px}
+.equations{padding:13px 9px;background:#f6f7fc;border:1px solid #eaedf5;border-radius:12px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.mathrow{display:flex;justify-content:safe center;align-items:center;font-size:22px;overflow:auto;padding:3px 0;min-width:0}
+.mathrow>.math{max-width:none}
+.note{display:block;background:#f1f3fa;color:#3d4c73;margin:0 0 22px}
+.note p{font-size:14px;margin-top:4px}
+.hideall{float:right}
+.all .solution{border-bottom:1px solid var(--hair);padding-bottom:22px}
+.all .diagram{border:1px solid var(--hair);margin:16px 0;border-radius:12px;overflow:hidden}
+.inside .figure{min-height:0;padding:10px 3% 20px}
+.inside .scheme{max-height:252px}
+.inside .figtop{padding:10px 12px 0}
+dialog{border:none;border-radius:20px;box-shadow:0 22px 70px #17265022;color:var(--ink);padding:0;max-height:91dvh;width:min(92vw,490px);overscroll-behavior:contain}
+dialog::backdrop{background:#1b24455c;backdrop-filter:blur(3px)}
+.mtop{position:sticky;top:0;z-index:1;background:white;border-bottom:1px solid var(--hair);padding:16px 23px}
+.confirm{padding:24px}.confirm p{margin-bottom:18px}
+.guidebook{width:min(900px,96vw)}.rulebody{padding:23px}.rulebody p{font-size:15px}
+.rulegrid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin:18px auto}
+.rulegrid section{border:1px solid var(--hair);border-radius:14px;padding:16px;display:flex;flex-direction:column}
+.rulegrid h3{font-size:16px}.rulegrid .scheme{height:156px}
+.rulegrid section>div{text-align:center;background:#f5f6fc;margin-top:auto;border-radius:9px;padding:10px;font-size:21px}
+.rulegrid section p,.source{margin-top:12px;font-size:14px}.rulebody .source{color:#63718c;font-size:13px}
+.wide{width:96vw;max-width:1600px;max-height:98dvh}
+.tools{justify-content:center;padding:10px;font-size:14px}
+.tools b{min-width:55px;text-align:center}
+.zoomscroll{overflow:auto;height:calc(92dvh - 128px)}
+.zoomart{padding:2.5%;display:flex;min-height:100%;align-items:center;justify-content:center}
+.zoomart .scheme{max-height:none;max-width:none}
+.zoomart .given{font-size:clamp(16px,3vw,48px)}
+.drawer{width:400px}
+@media(min-width:1601px){#shell{border-left:1px solid var(--hair)}}
+@media(max-width:1190px){
+ :root{--rail:275px;--top:68px}
+ .brand{width:220px;padding-left:20px}.topin{padding-right:20px}
+ nav{gap:2.1vw;padding:0}.topin{gap:13px}
+ .activity{padding:12px 10px;gap:9px;font-size:13px}.sidehead{padding:25px 20px 13px}.tref{font-size:11.5px}
+ #lesson{width:92%}.guide{padding:23px}.intro p{font-size:16px}
+}
+@media(max-width:1010px){
+ :root{--rail:242px}
+ .topin{gap:14px}.brand{font-size:21px;width:auto;margin-right:auto;padding-left:16px}
+ nav{gap:1.8vw;flex-grow:0;margin:auto}nav button{font-size:13px}
+ .rules{font-size:13px;padding:0 10px}.brand svg{width:32px}
+ .sidehead{padding:20px 15px 12px}.activities{padding:0 8px 10px}.activity{padding:12px 8px}
+ .activity .number{width:29px;height:29px;border-radius:8px;font-size:12px}
+ .activity .bars{display:none}
+ .segments i{width:18px}.guide{padding:20px}.statusline{gap:8px}
+ .meta{gap:9px}.mathrow{font-size:20px}
+}
+@media(max-width:875px){
+ :root{--top:107px}
+ #rail{display:none}.menu{display:flex;gap:8px;font-size:13px;color:var(--accent);min-height:36px;margin-bottom:20px;padding:0 11px}
+ .topin{padding:0;flex-wrap:wrap;gap:0;align-content:space-between}.brand{height:60px;padding-left:5%}.rules{margin-right:5%;min-height:35px}
+ nav{flex-basis:100%;order:3;gap:26px;height:47px;padding:0 5%;border-top:1px solid #eef0f5;justify-content:safe center}
+ nav button{font-size:14px}
+ #lesson{max-width:730px;margin:24px auto 42px}.intro{margin-bottom:20px}
+ .activity{font-size:14px}.activity .bars{display:flex}
+ .diagram .scheme{max-height:300px}
+ .figure{min-height:200px}
+}
+@media(max-width:600px){
+ :root{--top:99px}
+ .brand{font-size:20px;height:56px;gap:8px}nav{gap:20px;height:43px}nav button{font-size:13px}
+ #lesson{margin:17px auto 30px;width:92%}.menu{margin-bottom:15px;font-size:12px}
+ .meta{font-size:12px;gap:8px}.meta>i{display:none}.meta .ref{padding:6px 8px}.meta span{gap:4px}
+ .navbtn{gap:5px}.navbtn span{display:none}.tiny{min-height:32px;height:32px;width:32px}
+ h1{font-size:26px;letter-spacing:-.8px;margin:13px 0 9px}.intro p{font-size:15px}.intro{margin-bottom:17px}
+ .card{border-radius:14px}
+ .figtop,.inside .figtop{padding:10px 11px 0}.figtop>span{font-size:12px;padding:3px;gap:6px}.figtop>div{gap:6px}.compare{font-size:11px;min-height:32px;padding:0 8px;gap:4px}
+ .figure{min-height:152px;padding:13px 2% 20px}.diagram .hero{width:108%;max-width:108%}
+ .given{font-size:21px;gap:3px}.given .scheme{height:72px}
+ .given>.math{padding:4px}
+ .both{flex-direction:column;gap:10px}
+ .both svg:first-child{width:100%}.both .plot{width:45%;border-left:0}
+ .guide{margin-top:14px;padding:17px 15px 18px}
+ h2{font-size:16px;letter-spacing:-.25px;gap:7px}h3{font-size:17px}
+ .topline h2 svg{width:19px}
+ .statusline{font-size:11.5px;flex-direction:column;gap:5px;flex-shrink:0}
+ .segments{gap:3px}.segments i{height:4px;width:17px}
+ .lead,.solution p,.rulebody p{font-size:14px;margin:12px 0 14px}
+ .actions{gap:9px}.actions .btn,.actions .textbtn{width:100%}
+ .endline{font-size:11px;justify-content:center}.endline span:last-child{display:none}
+ .mathrow{font-size:18px}
+ .options button{padding:9px;gap:9px;font-size:14px;min-width:0}
+ .options button>span:nth-child(2){min-width:0;overflow:auto}
+ .options .math{font-size:17px}
+ .eyebrow{font-size:10px;letter-spacing:.42px}
+ .stepper{gap:5px}.stepper button:not(.tiny){min-width:30px}
+ .memo,.note,#feedback:not(:empty){font-size:13px;padding:12px 10px}.memo b{display:block}
+ .rulebody{padding:15px}.rulegrid{grid-template-columns:1fr}
+ .hideall{float:none}.all .solution{margin-top:13px}.stephead{gap:8px}
+ .mtop{padding:11px 15px}.zoomscroll{height:calc(94dvh - 108px)}
+ .zoomart .given{font-size:20px}
+}
+@media(max-width:365px){.meta .pg{display:none}.topline h2 svg{display:none}.guide{padding:14px 11px}.given{font-size:18px}.stepper{gap:3px}.figtop .compare svg{display:none}}
+@media print{
+ :root{--top:0px}#bar,#rail,.actions,.menu,.endline,.figtop,.navbtn,.topline,.hideall,.stepper,.pass{display:none!important}
+ #shell,#stage,#lesson{width:100%;display:block;margin:0;padding:0;max-width:none}.guide,.card{border:0;padding:0;box-shadow:none}.all{margin:0;padding:0;border:none}
+ body,:root,.diagram{background:white}h1{font-size:24px}.solution{break-inside:avoid}.solution p,.intro p{font-size:12pt}.scheme,.inside .scheme{max-height:155px}.figure{min-height:0;padding:4px}.mathrow{font-size:16pt}.note{break-inside:avoid}
+}
+.toolsq{display:flex;align-items:center;gap:12px}
+.see-data{color:var(--accent);gap:5px}
+.databody{padding:16px 21px 24px}
+.databody h3{margin:8px 0}
+.databody p{margin:12px 0}
+.databody .figtop>div{display:none}
+.databody .diagram{border:1px solid var(--hair);border-radius:12px;overflow:hidden;margin:17px 0}
+.current .figure{min-height:130px;padding:4px 3% 17px}
+.current .scheme{max-height:clamp(170px,25vh,300px)}
+.single{margin-top:15px;padding-top:20px;padding-bottom:21px}
+.single .stepper{margin-top:13px;padding-top:12px}
+.single .solution{margin:14px 0 17px}
+.single .equations{padding:10px;gap:6px}
+.single .memo{margin-top:11px;padding:10px 12px}
+.single .solution p{margin:9px 0 11px}
+.single .actions{gap:9px}
+@media(max-width:600px){
+ .toolsq{gap:7px}.toolsq button{font-size:12px;padding:7px 2px}
+ .single{padding:15px}
+ .single .actions .btn{min-height:43px}
+ .single .actions .textbtn{min-height:30px}
+ .current .figure{min-height:110px}
+ .current .scheme{max-height:210px}
+ .databody{padding:13px}
+}
+@media(max-width:360px){.single{padding:13px 10px}.toolsq svg{display:none}.eyebrow{letter-spacing:0}}
+@media(prefers-reduced-motion:no-preference){
+ .single .solution,.pass,.question{animation:appear .24s ease-out}
+ .current .scheme{animation:draw .3s ease-out}
+ @keyframes appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+ @keyframes draw{from{opacity:.3}to{opacity:1}}
+}
+.note details{margin-top:10px}
+.note summary{color:#443ac1;font-weight:600;cursor:pointer}
+.note details .scheme{max-height:190px}
+.note .mathrow{font-size:20px}
+.note .equations{background:white}
+.zoomart .given{font-size:calc(clamp(18px,3vw,48px) * var(--mag,1))}
+.zoomart .given .scheme{height:auto}
+@media(min-width:601px){.single .solution{margin:12px 0 15px}.single .mathrow{font-size:21px}}
+@media(max-width:600px){.note .mathrow{font-size:17px}}
+@media(min-width:876px) and (max-height:970px){
+ .current .figtop{padding-top:12px}
+ .current .figure{padding-top:0;padding-bottom:11px}
+ .current .scheme{max-height:clamp(170px,22.4vh,227px)}
+ .current .both .scheme{max-height:240px}
+ .single .stepper{padding-top:10px;margin-top:10px}
+ .single .equations{gap:4px;padding-top:8px;padding-bottom:8px}
+ .single .mathrow{padding-block:2px}
+ .single .memo{margin-top:10px}
+}
+</style>
+</head>
+<body>
+<header id="bar"></header>
+<div id="shell"><aside id="rail"></aside><main id="stage"></main></div>
+<dialog id="modal"></dialog>
+<div id="announce" role="status" aria-live="polite" class="sr"></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const groups=['Fundamentos','Ejemplos','Construcción','Lazos múltiples','Aplicaciones'];
+const levels=['Básico','Intermedio','Avanzado'];
+const sub=s=>String(s).replace(/([PGTQKRYZBAHDUNE])([0-9]+)/g,(_,p,d)=>p+[...d].map(i=>'₀₁₂₃₄₅₆₇₈₉'[i]).join('')).replace(/\^([23])/g,(_,n)=>n==2?'²':'³').replaceAll('*','·').replaceAll('-','−');
+const frac=(a,b)=>'<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';
+function math(s){s=sub(s);while(/\{[^{}|]+\|[^{}|]+\}/.test(s))s=s.replace(/\{([^{}|]+)\|([^{}|]+)\}/g,(_,a,b)=>frac(a,b));return '<span class="math">'+s+'</span>'}
+const fmt=s=>s.replace(/\$([^$]+)\$/g,(_,e)=>math(e));
+const ink='#263654',accent='#5346d7',green='#008579',mid='#536582',orange='#af5815';
+function canvas(){
+ let a=[],add=str=>a.push(str);
+ function wire(points,c=mid,arrow=1,dash=false){
+  let p=points.slice(),y=p.pop(),x=p.pop(),b=p.at(-1),v=p.at(-2),t=Math.atan2(y-b,x-v);
+  add('<polyline points="'+p.join(' ')+' '+(x-(arrow?9:0)*Math.cos(t))+' '+(y-(arrow?9:0)*Math.sin(t))+'" stroke="'+c+'" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" '+(dash?'stroke-dasharray="6 6"':'')+'/>');
+  if(arrow)add('<path d="M0 0L-12 -5.3L-12 5.3Z" fill="'+c+'" transform="translate('+x+' '+y+') rotate('+(t*180/Math.PI)+')"/>')
+ }
+ const dot=(x,y,c=mid)=>add('<circle cx="'+x+'" cy="'+y+'" r="4.3" fill="'+c+'"/>');
+ function txt(x,y,s,c=ink,z=21,font='ui',weight=600){
+  if(s==null||s==='')return;
+  add('<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+z+'" font-weight="'+weight+'" class="'+font+'" text-anchor="middle" dominant-baseline="central">'+sub(s)+'</text>')
+ }
+ function sum(x,y,left='+',down='−',up='',right=''){
+  add('<circle cx="'+x+'" cy="'+y+'" r="18" stroke="'+mid+'" fill="white" stroke-width="2.3"/>');
+  txt(x,y,'Σ',ink,18,'serif');[[left,-27,-16],[down,-16,28],[up,left?17:-16,-28],[right,27,-16]].forEach(([s,u,v])=>txt(x+u,y+v,s,s==='−'||s==='-'?orange:ink,20))
+ }
+ function box(x,y,label,w=90){
+  let hot=label[0]==='!',hint=label[0]==='?',cool=label[0]==='~';
+  let s=label.replace(/^[!~]/,'').split(':')[0],c=hint?'#75839c':hot||cool?green:accent;
+  let h=s.includes('|')?68:54;
+  add('<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="9" stroke="'+c+'" stroke-width="2.3" fill="'+(hint?'#fafbff':hot?'#cff6ec':cool?'#e7f8f5':'#f0efff')+'" '+(hint?'stroke-dasharray="6 5"':'')+'/>');
+  if(s.includes('|')){
+   let [u,v]=s.split('|');
+   txt(x,y-15,u,c,20);txt(x,y+15,v,c,20);wire([x-w*.38,y,x+w*.38,y],c,0)
+  }else txt(x,y,s,c,s.length>8?18:22)
+ }
+ function svg(w,h,desc,kind=''){
+  return '<svg class="scheme '+kind+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+desc+'" viewBox="0 0 '+w+' '+h+'">'+a.join('')+'</svg>'
+ }
+ return {add,wire,txt,box,svg,sum,dot}
+}
+const hi=s=>s?.[0]==='!'?green:mid;
+function node(t){
+ if(typeof t!=='string')return t;
+ let [r,l]=t.split(':'),s=sub(r.replace(/^[!~]/,'')),w=r===''?26:Math.max(90,Math.max(...s.split('|').map(f=>f.length))*12+32);
+ return {w,u:s.includes('|')?35:28,d:s.includes('|')?35:28,l,desc:s.replace('|',' partido por ')||'hilo',color:hi(r),draw(c,x,y){if(r)c.box(x+w/2,y,r,w);else c.wire([x,y,x+w,y],mid,0)}}
+}
+const space=l=>l?Math.max(72,l.length*12+28):46;
+function S(...args){
+ let ns=args.map(node),last=ns.at(-1);
+ return {w:ns.reduce((s,n,i)=>s+n.w+(i?space(ns[i-1].l):0),0),u:Math.max(...ns.map(n=>n.u)),d:Math.max(...ns.map(n=>n.d)),l:last.l,desc:ns.map(n=>n.desc).join(' → '),draw(c,x,y){
+ ns.forEach((n,i)=>{if(i){let l=ns[i-1].l,g=space(l);c.wire([x,y,x+g,y],n.color);c.txt(x+g/2-(n.isSum?9:0),y-17,l,green,18);x+=g}n.draw(c,x,y);x+=n.w})
+ }}
+}
+function L(direct,back='',sign='-',input='',out=''){
+ let g=node(direct),hs=(Array.isArray(back)?back:[back]).filter(Boolean).map(node);
+ let hw=hs.reduce((s,n)=>s+n.w+40,0),bw=Math.max(g.w+space(input)+space(g.l)+18,hw+52),w=bw+18;
+ let ht=Math.max(28,...hs.map(n=>n.u)),dy=g.d+ht+35;
+ return {w,u:Math.max(g.u,34),d:dy+(hs.length?ht:1),l:out,isSum:true,desc:'Lazo '+(sign==='-'?'negativo':'positivo')+' con avance '+g.desc+' y retorno '+(hs.map(n=>n.desc).reverse().join(' → ')||'unidad'),
+ draw(c,x,y){let a=x+18,b=x+w,j=y+dy,xx=a+18+space(input)+(bw-18-space(input)-g.w-space(g.l))/2;
+ c.sum(a,y,'+',sign);c.wire([a+18,y,xx,y],g.color,g.desc!=='hilo'&&!g.desc.startsWith('Paralelo'));c.txt((xx+a+18)/2,y-18,input,green,18);
+ g.draw(c,xx,y);c.wire([xx+g.w,y,b,y],mid,0);c.txt((xx+g.w+b)/2,y-18,g.l,green,18);
+ let tx=b,ty=y,hx=(a+b+hw-40)/2;
+ for(let h of hs.slice().reverse()){c.wire([tx,ty,tx,j,hx,j],green);h.draw(c,hx-h.w,j);hx-=h.w;tx=hx;ty=j;hx-=40}
+ c.wire([tx,ty,tx,j,a,j,a,y+18],green);c.dot(b,y,green)
+ }}
+}
+function D(top,bot,sign='+',out=''){
+ let p=node(top),q=node(bot),w=Math.max(p.w+space(p.l),q.w+space(q.l))+64,delta=(p.d+q.u+56)/2;
+ return {w,u:p.u+delta,d:q.d+delta,l:out,desc:'Paralelo de '+p.desc+(sign==='+'?' más ':' menos ')+q.desc,
+ draw(c,x,y){
+ let a=x+w-18;c.sum(a,y,'',sign,'+');
+ for(let [n,e] of [[p,-1],[q,1]]){let b=y+e*delta,j=x+(w-18-n.w)/2;
+ c.wire([x,y,x,b,j,b],n.color,n.desc!=='hilo');n.draw(c,j,b);c.wire([j+n.w,b,a,b,a,y+18*e]);c.txt((j+n.w+a)/2,b+e*16,n.l,green,18)}
+ c.dot(x,y)
+ }}
+}
+function net(t,i='X',o='Z'){
+ let n=node(t),c=canvas(),left=space(i)+39,right=Math.max(space(o),space(n.l))+40,w=n.w+left+right,ww=Math.max(w,Math.min(660,500+n.u+n.d)),x=left+(ww-w)/2,y=n.u+32;
+ c.txt(x-left+15,y,i,accent,23);c.wire([x-left+37,y,x,y],mid,!n.desc.startsWith('Paralelo'));n.draw(c,x,y);
+ c.wire([x+n.w,y,x+n.w+right-37,y]);c.txt(x+n.w+right-15,y,o,green,23);c.txt(x+n.w+(right-37)/2,y-18,n.l,green,18);
+ return c.svg(ww,y+n.d+32,i+' → '+n.desc+' → '+o)
+}
+function model(k=0){
+ let c=canvas(),{add,txt,wire,dot}=c;
+ function wave(x,col,amp,phase){
+  let pts=[];for(let i=0;i<=135;i++){pts.push((x+i)+','+(103-amp*Math.sin(i/135*Math.PI*3.35+phase)))}
+  add('<path d="M'+x+' 103L'+pts.join(' ')+' L'+(x+135)+' 103Z" fill="'+col+'" opacity=".09"/>');
+  wire([x-7,103,x+143,103],'#c4cce1',0);
+  add('<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="3.7" stroke-linecap="round"/>')
+ }
+ wave(56,accent,27,0);wave(569,green,38,-.74);
+ txt(123,181,k?'Entrada · X(s)':'Entrada · X',accent,18);txt(637,181,k?'Salida · Z(s)':'Salida · Z',green,18);
+ wire([211,103,288,103],accent);wire([472,103,549,103],green);
+ add('<rect x="288" y="46" width="184" height="114" rx="15" fill="#eeecff" stroke="'+accent+'" stroke-width="2.5"/>')
+ if(!k){
+ add('<g stroke="'+accent+'" stroke-width="2.5" stroke-linejoin="round" fill="white"><path d="M364 87H378V73H395M378 87V101H395" fill="none"/><rect x="350" y="80" width="15" height="14" rx="3"/><rect x="394" y="66" width="15" height="14" rx="3"/><rect x="394" y="94" width="15" height="14" rx="3"/></g>');
+ txt(380,130,'Sistema',accent,21)
+ }else{txt(380,89,k===1?'Modelo':k===2?'P(s)':'Z(s) / X(s)',accent,26);txt(380,128,k===1?'¿Qué relación?':'Transferencia',ink,16)}
+ return c.svg(760,222,'La señal de entrada X pasa a través de un sistema y da lugar a Z. Ondas ilustrativas.','hero')
+}
+function custom(name,k=0){
+ let c=canvas(),{wire:w,txt:t,box:b,sum:r,dot:d,svg,add}=c;
+ const linked=(a,z,y=64,i='X',o='Z')=>{t(22,y,i,accent,22);w([47,y,a,y]);w([z,y,z+62,y]);t(z+83,y,o,green,22)}
+ if(name==='ret'){
+  linked(107,699);r(125,64);w([143,64,209,64]);b(254,64,'P1');w([299,64,699,64],mid,0);
+  d(425,64,green);d(699,64,green);w([425,64,425,114],green);b(425,141,k?'!P2':'P2');w([425,168,425,212],green);r(425,230,'','','+','+');
+  w([699,64,699,230,610,230],green);b(565,230,k?'!P4':'P4');w([520,230,443,230],green);w([407,230,296,230],green);b(251,230,'P3');w([206,230,125,230,125,82],green);
+  return svg(810,296,'P₁ en avance. Dos ramas desde Z, P₂ y P₄, se suman antes de P₃ y vuelven con signo negativo.')
+ }
+ if(name==='plus'){
+  linked(106,720,123);r(124,123);w([142,123,271,123]);d(207,123);t(182,101,'Y',green);w([207,123,207,41,544,41,544,105]);b(316,123,k?'!P1':'P1');w([361,123,399,123]);b(444,123,k?'!P2':'P2');w([489,123,526,123]);r(544,123,'+','+','+');w([562,123,604,123]);b(649,123,'P3');w([694,123,720,123],mid,0);
+  d(720,123,green);w([720,123,720,213,544,213,544,141],green);d(544,213,green);w([544,213,419,213],green);b(374,213,'~P4');w([329,213,124,213,124,141],green);
+  return svg(836,274,'Y se suma a la salida de P₁ y P₂ en serie y al retorno positivo Z. P₃ produce Z. P₄ vuelve con signo negativo a la entrada.')
+ }
+ if(name==='cross'){
+  linked(79,868,140,'X','Z');b(124,140,'P1');w([169,140,216,140]);r(234,140);w([252,140,349,140]);r(367,140);w([385,140,478,140]);d(430,140);t(415,119,'Y',green);
+  w([430,140,430,54,478,54]);b(523,54,k===1?'!P2':'P2');w([568,54,696,54,696,122]);b(523,140,k?'!P3':'P3');w([568,140,678,140]);r(696,140,'+','','+');w([714,140,752,140]);b(797,140,k===1?'!P5':'P5');w([842,140,868,140],mid,0);
+  d(615,140);w([615,140,615,225,568,225],green);b(523,225,k===2?'!P4':'P4');w([478,225,234,225,234,158],green);
+  d(868,140,green);w([868,140,868,307,649,307],green);b(604,307,k===2?'!P6':'P6');
+  add('<path d="M367 245V204" stroke="white" stroke-width="9"/>');w([559,307,367,307,367,158],green);
+  if(k)t(614,116,'P3Y',green,18);
+  return svg(980,367,'P₁ y dos restadores producen Y. P₂ y P₃ en paralelo seguidos de P₅. P₃ realimenta por P₄ y Z por P₆. El cruce sin punto no conecta.')
+ }
+ if(name==='param'){
+  linked(116,678);r(134,64);w([152,64,217,64]);b(271,64,'10|a+1',108);w([325,64,502,64]);t(369,44,'Y',green);d(404,64);b(547,64,k?'!2|a':'2|a');w([592,64,678,64],mid,0);
+  w([404,64,404,120],green);b(404,147,'5');w([404,174,404,212],green);r(404,230,'','','+','+');d(678,64);w([678,64,678,230,592,230],green);b(547,230,k?'!3':'3');w([502,230,422,230],green);w([386,230,134,230,134,82],green);
+  if(k){t(462,209,'3Z',green,17);t(431,188,'5Y',green,17)}
+  return svg(790,300,'Tras restar el retorno se aplica 10/(a+1) para dar Y, luego 2/a para dar Z. Vuelven 5Y y 3Z sumadas.')
+ }
+ if(name==='nine'){
+  let g=k?D('!P1*P2','!P3|1-P3'):D(S('P1','P2'),L('P3','','+')),yy=g.u+34,x=181,m=Math.max(595,x+g.w+54),j=yy+g.d+54;
+  linked(85,m,yy);r(103,yy);w([121,yy,x,yy],mid,0);g.draw(c,x,yy);w([x+g.w,yy,m,yy],mid,0);d(m,yy);
+  w([m,yy,m,j,310,j],green);r(292,j,'','-','','+');w([274,j,103,j,103,yy+18],green);d(m-42,j,green);
+  w([m-42,j,m-42,j+78,500,j+78],green);b(455,j+78,'P4');w([410,j+78,292,j+78,292,j+18],green);
+  return svg(m+117,j+135,'Dos ramas directas sumadas. El retorno resta la salida de P₄ a una copia directa de Z. Ambas proceden de Z.')
+ }
+ if(name==='motor'){
+  t(72,81,'E',accent);w([92,81,161,81]);b(228,81,'Amplificador',134);w([295,81,357,81]);b(416,81,'Motor',118);w([475,81,557,81]);b(613,81,'Carga',112);w([669,81,721,81]);t(744,81,'C',green);
+  w([516,81,516,190,430,190],green);d(516,81,green);b(335,190,'Tacómetro y divisor',190);w([240,190,188,190,188,108],green);t(213,127,'−',orange);
+  return svg(808,252,'Esquema funcional del motor, la carga, el amplificador y el sensor de velocidad')
+ }
+}
+function chart(type,k=0){
+ let c=canvas(),{wire:w,txt:t,dot:d,add}=c,max=type===3?10:3,l=type===12?5:4;
+ let x=n=>44+45*n,y=n=>169-n*124/max;
+ for(let i=1;i<=l;i++){w([x(i),y(0),x(i),y(max)],'#dce4ef',0,true);t(x(i),188,i,mid,14)}
+ for(let i=max===10?5:1;i<=max;i+=max===10?5:1){w([x(0),y(i),x(l),y(i)],'#dce4ef',0,true);t(24,y(i),i,mid,14)}
+ w([44,169,44,19]);w([44,169,x(l)+34,169]);t(18,19,type===3?'P1':type===11?'A':'Y',ink,17);t(x(l)+35,188,'X',ink,16);
+ let path=type===3?[0,0,4,10]:type===11?[0,0,1,3,3,3,3,1,4,1]:[0,0,1,3,4,3,4,2,5,0];
+ w(path.map((n,i)=>i%2?y(n):x(n)),accent,0);
+ if(k){let a=type===3?(k===2?2:4):type===11?2:3,b=type===3?a*2.5:3;
+ w([x(a),169,x(a),y(b),44,y(b)],green,0,true);d(x(a),y(b),green);t(x(a),y(b)-19,'('+a+', '+b+')',green,15)}
+ return c.svg(x(l)+56,208,type===3?'P₁ lineal por (0,0), (2,5) y (4,10)':type===11?'A sube hasta (1,3), sigue en 3 hasta X=3 y baja a 1':'Y alcanza 3 en X=1, se mantiene hasta X=4 y desciende a 0','plot')
+}
+const graph=(n,p,k=0)=>'<div class="both">'+p+chart(n,k)+'</div>';
+const given=(e,i='X',o='Z')=>'<div class="given">'+math(e)+net('?',i,o)+'</div>';
+
+const items=[];
+function item(group,ref,page,level,type,title,task,fig,challenge,...steps){
+ let note=typeof steps.at(-1)==='string'?steps.pop():'';
+ items.push({id:items.length,group,ref,page,level,type,title,task,fig,challenge,steps,note})
+}
+const q=(text,opts,hint)=>({text,opts:opts.split(';'),hint});
+const m=(text,opts,hint)=>q(text,opts.split(';').map(o=>'$'+o+'$').join(';'),hint);
+const p=(title,fig,eq,body,memo,quiz)=>({title,fig,eq:eq.split(';'),body,memo,quiz});
+const ex=n=>'Ejercicio '+n, ej=n=>'Ejemplo '+n;
+const draw='Dibujar',calc='Simplificar',values='Calcular señales',proof='Razonar',design='Diseñar';
+const neg='Si el retorno se resta al entrar, se suma al despejar.';
+const pos='Si el retorno se suma al entrar, se resta al despejar.';
+const serie='En fila, multiplica.';
+const par='Misma entrada, varias rutas. Suma o resta según los signos.';
+const xz='{Z|X}',zy='{Z|Y}',yx='{Y|X}';
+item(0,ex(3),1,0,proof,'Modelo y función de transferencia',
+'Explica en qué consiste modelizar un sistema y cómo se define su función de transferencia.',model(),
+q('En el dominio de Laplace, ¿qué operación te permite caracterizar el bloque?','Dividir la salida entre la entrada;Restar la entrada a la salida;Dividir la entrada entre la salida','Piensa en el número que multiplicaría a la entrada para obtener la salida.'),
+p('Identifica las señales',model(1),'X(s) → modelo → Z(s)','Modelizar consiste en representar las relaciones esenciales de un sistema con un dibujo o con ecuaciones. Aquí $X$ es lo que aplicas y $Z$ lo que observas. Las ondas solo ilustran el recorrido.','X entra, Z sale.',
+q('¿Qué debe conservar un modelo útil para este problema?','La relación entre la entrada y la salida;El tamaño real de cada componente;Solo el valor de la entrada','Imagina que cambias X. ¿Qué querrías predecir?')),
+p('Representa el efecto del bloque',model(2),'Z(s) = P(s) * X(s)','Para un sistema lineal e invariante en el tiempo, con condiciones iniciales nulas, trabajamos con las señales transformadas. La letra $s$ indica que usamos el dominio de Laplace.','Al atravesar el bloque, multiplica.',
+m('Si el bloque multiplica por $P(s)$, ¿qué obtienes al aplicarle $X(s)$?','Z(s) = P(s)*X(s);Z(s) = P(s)+X(s);Z(s) = X(s)-P(s)','El rectángulo representa un factor. La suma se reserva para un sumador.')),
+p('Despeja la transferencia',model(3),'P(s) = {Z(s)|X(s)}','Divide ambos lados entre la entrada. En los siguientes diagramas omitiremos a menudo la letra $s$ y escribiremos $Z/X$.','Salida arriba, entrada abajo.',
+m('¿Cómo aíslas $P(s)$ en la ecuación anterior?','{Z(s)|X(s)};{X(s)|Z(s)};Z(s)-X(s)','Deshaz la multiplicación por X dividiendo los dos lados por el mismo factor.')));
+function drawLoop(letter,g,h,sign,ref=ex('4'+letter),group=0,page=1){
+ let plus=sign==='+',a=plus?'-':'+',b=plus?'+':'-',den='1'+a+g+(h?'*'+h:''),target=xz+' = {'+g+'|'+den+'}',eq='Z = '+g+'(X '+sign+' '+h+'Z)',kind=plus?'positivo':'negativo';
+ let labels={a:'Un bloque y una vuelta',b:'Dos bloques en un lazo',c:'Cambio de signo',x:'Reconstruir un lazo simple'};
+ item(group,ref,page,group||letter==='b'?1:0,draw,labels[letter],'Dibuja un diagrama de bloques que cumpla la función de transferencia indicada.',given(target),
+ q('¿Qué combinación de avance y retorno reproduce la fracción?','Avance $'+g+'$ y retorno '+kind+' de ganancia $'+(h||1)+'$;Avance $'+g+'$ y retorno '+(plus?'negativo':'positivo')+' de ganancia $'+(h||1)+'$;Avance $1$ y retorno '+kind+' de ganancia $'+g+'$','El numerador describe el avance. El denominador contiene el producto de la vuelta completa.'),
+ p('Coloca el bloque de avance',net('!'+g),'G = '+g,'En una estructura de un solo lazo, el numerador es la ganancia directa. Dibújala entre la entrada y la salida y deja pendiente el retorno.','El numerador avanza.',
+ m('En la forma $G/(1 ± GH)$, ¿cuál es aquí el avance $G$?',g+';1;'+den,'Busca el factor que queda por encima de la raya de la fracción.')),
+ p('Determina el retorno',net(L(g,h?'!'+h:'',sign)),'G*H = '+g+(h?'*'+h:'')+' ⇒ H = '+(h||1)+';E = X '+sign+' '+h+'Z',
+ (h?'El producto del lazo contiene también $'+h+'$. Colócalo en el camino de vuelta.':'El producto del lazo ya está completo con el avance. Basta un cable de vuelta, que equivale a multiplicar por uno.')+' El signo del retorno en el sumador es '+kind+'.',plus?pos:neg,
+ m('¿Qué señal, con su signo, entra desde la rama de vuelta?',sign+h+'Z;'+(plus?'-':'+')+h+'Z;'+sign+g+'Z','Quita el factor de avance del producto del lazo e invierte el signo que sigue al 1.')),
+ p('Comprueba el dibujo',net(L(g,h,sign,'E')),eq+';('+den+')Z = '+g+'X;'+target,'Sustituye el error $E$ en la salida. Pasa todos los términos con $Z$ al mismo lado y saca factor común. Recuperas la expresión inicial.','Dibuja, escribe, despeja y compara.',
+ m('¿Qué ecuación corresponde al circuito que acabas de construir?',eq+';Z = '+g+'(X '+(plus?'-':'+')+' '+h+'Z);Z = '+g+'X '+sign+' Z*'+g+'*'+g,'El bloque de avance actúa sobre todo lo que sale del sumador.')))
+}
+drawLoop('a','P','','-');drawLoop('b','P1','P2','-');drawLoop('c','P','','+');
+item(0,ex('4d'),1,0,draw,'Suma de dos ganancias','Dibuja el sistema que produce la suma de las dos transferencias.',given(xz+' = P1 + P2'),
+q('¿Cómo consigues que ambas ganancias actúen sobre la misma entrada y se sumen?','Divido la señal en dos ramas y sumo las salidas;Pongo los bloques uno tras otro;Devuelvo la salida a la entrada','Cada término de la suma debe recibir la misma X.'),
+p('Abre dos caminos',net(D('!P1','!P2')),'A = P1X;B = P2X','El punto de derivación envía una copia de $X$ a cada bloque. Las dos ramas llegan a un sumador con signos positivos.',par,q('¿Qué indica el signo $+$ entre las dos ganancias?','Dos ramas con salidas que se suman;Dos bloques consecutivos;Un retorno unitario','Compara la suma de dos contribuciones con el producto que daría una cadena.')),
+p('Comprueba la suma',net(D('P1:A','P2:B')),'Z = A+B = (P1+P2)X;'+xz+' = P1+P2','Escribe las dos señales y extrae el factor $X$. No hay ningún cable que vuelva a la entrada.','Si las dos llevan X, saca X.',
+m('¿Qué expresión entrega el sumador?','P1X+P2X;P1P2X;P1X-P2X','Lee el signo de cada flecha que entra en el círculo.')));
+for(let dir of [true,false]){
+ let sign=dir?'+':'-',g=dir?'P1*P2':'1',h=dir?'1':'P1*P2',den='1'+(dir?'-':'+')+'P1*P2',v=dir?'Z = P1*P2(X+Z)':'Z = X-P1*P2*Z',fig=net(L(dir?'!P1*P2':'',dir?'':'!P1*P2',sign));
+ item(0,ex(dir?'5a':'5b'),3,0,calc,dir?'Bloques en el avance':'Bloques en el retorno','Obtén la función de transferencia $Z/X$ del sistema representado.',net(L(dir?S('P1','P2'):'',dir?'':['P1','P2'],sign)),
+ m('¿Qué pareja describe el avance $G$ y el retorno $H$, sin incluir el signo del sumador?','G = '+g+', H = '+h+';G = '+h+', H = '+g+';G = P1, H = P2','Sigue primero la flecha que sale del sumador hacia Z. Después recorre el camino de vuelta.'),
+ p('Agrupa los bloques',fig,'G = '+g+';H = '+h,dir?'La señal atraviesa primero $P1$ y después $P2$. La vuelta es un cable unitario.':'Al avanzar solo hay un cable. De vuelta, la señal pasa por $P2$ y luego por $P1$. Su producto es la ganancia de retorno.',serie,
+ m('¿Cómo se combinan los dos bloques consecutivos?','P1*P2;P1+P2;P1-P2','No hay un sumador entre los dos bloques.')),
+ p('Escribe la señal de salida',net(L(dir?'P1*P2':'',dir?'':'P1*P2',sign,'E')),'E = '+(dir?'X+Z':'X-P1*P2*Z')+';'+v,dir?'El sumador añade la salida completa a $X$. Todo el resultado pasa por la serie.':'El sumador resta la señal de retorno. Como no hay bloques después del sumador, su salida es ya $Z$.',dir?pos:neg,
+ m('¿Qué ecuación respeta el signo de la entrada inferior?',v+';'+(dir?'Z = P1*P2(X-Z)':'Z = X+P1*P2*Z')+';Z = P1*P2*X','Mira si la flecha inferior suma o resta antes de aplicar el avance.')),
+ p('Agrupa y divide',net('!'+g+'|'+den),'Z(' +den+') = '+g+'*X;'+xz+' = {'+g+'|'+den+'}','Pasa el término de retorno con $Z$ a la izquierda. Saca $Z$ como factor común y divide por el paréntesis y por $X$.','Arriba va el avance, abajo interviene toda la vuelta.',
+ m('Al reunir las dos apariciones de $Z$, ¿qué factor la multiplica?',den+';1'+sign+'P1*P2;P1+P2','El término que cambia de lado cambia de signo.')))
+}
+const e1='P1-P2*P3';
+item(1,ej(1),4,1,calc,'Paralelo con resta','Calcula $Z/X$ reduciendo los bloques y comprueba el resultado mediante las señales.',net(L(D('P1',S('P2','P3'),'-'),'P4')),
+m('¿Qué ganancia tiene el camino de avance dentro del lazo de $P4$?',e1+';P1+P2*P3;(P1-P2)*P3','Resuelve primero la rama inferior y mira su signo en el sumador de salida.'),
+p('Simplifica la rama inferior',net(L(D('P1','!P2*P3','-'),'P4','-','E')),'E = X-P4Z;B = P2*P3*E','Llama $E$ a la salida del primer sumador. Los dos bloques de la rama inferior actúan en serie.',serie,
+m('¿Qué ganancia tiene la rama inferior antes de llegar al sumador?','P2*P3;P2+P3;P2-P3','Sigue una señal que pasa por ambos bloques sin bifurcarse.')),
+p('Resta las ramas',net(L('!P1-P2*P3','P4')),'Z = P1E-P2*P3*E;G = P1-P2*P3','Las dos ramas reciben $E$. En el segundo sumador la entrada de abajo lleva signo negativo.',par,m('¿Qué multiplicador queda al sacar $E$ como factor común?','P1-P2*P3;P1+P2*P3;P2*P3-P1','El signo negativo pertenece a toda la rama de abajo.')),
+p('Cierra el lazo y verifica',net('!G|1+G*P4'),'Z = G(X-P4Z) ⇒ (1+G*P4)Z = GX;'+xz+' = {P1-P2*P3|1+(P1-P2*P3)P4};'+xz+' = {P1-P2*P3|1+P1*P4-P2*P3*P4}','El lazo exterior es negativo. Para comprobar por señales, sustituye $E$ en la resta del paso anterior y desarrolla el producto del denominador. Ambas rutas dan lo mismo.',neg,
+m('Si $G$ es el bloque reducido, ¿qué denominador corresponde al primer sumador?','1+G*P4;1-G*P4;1+G','El retorno pasa por un bloque y entra restando.')));
+const a2='P1-{P2*P3|1+P3}';
+item(1,ej(2),5,1,calc,'Una toma antes de la salida','Calcula primero $Z/Y$ y después $Z/X$. Fíjate en el punto del que sale la rama de $P5$.',net(S(L(D('P1',S('P2',L('P3')),'-'),'P5','-','Y','U'),'P4')),
+q('¿Por qué $P4$ no aparece en el producto del lazo exterior?','El retorno se toma antes de ese bloque;El retorno se toma después del bloque;La rama inferior elimina siempre a P₄','Recorre la vuelta desde P₅ y localiza de dónde procede su señal.'),
+p('Reduce el lazo interior',net(S(L(D('P1',S('P2','!P3|1+P3'),'-'),'P5','-','Y','U'),'P4')),'B = P3(P2Y-B);B(1+P3) = P2*P3*Y','Llama $B$ a la salida de $P3$. Su propia señal se resta justo delante del bloque. La entrada a ese pequeño lazo es $P2Y$.',neg,
+m('¿Cuál es la ganancia del pequeño lazo que contiene solo $P3$?','{P3|1+P3};{P3|1-P3};{P2*P3|1+P2*P3}','Identifica qué bloques recorres al dar una vuelta desde la salida de P₃.')),
+p('Combina las ramas',net(S(L('!K','P5','-','Y','U'),'P4')),'U = P1Y-B;K = {U|Y} = '+a2,'Llama $U$ a la señal anterior a $P4$. El sumador resta la rama inferior. Usa $K$ para abreviar la ganancia que va de $Y$ a $U$.','Una letra corta puede guardar una cuenta larga.',
+m('¿Cómo se obtiene $U$ a partir de las dos ramas?','P1Y-B;P1Y+B;P1B','Lee el signo inferior del sumador anterior a P₄.')),
+p('a) Toma Y como entrada',net(S('K','!P4'),'Y'),'Z = P4U = P4K*Y;'+zy+' = P4('+a2+')','Con $Y$ conocida, sigue hasta $U$ y después atraviesa $P4$. La rama que produce $Y$ queda fuera de esta relación.',serie,
+m('Si $U=KY$, ¿cuál es la razón $Z/Y$?','P4K;K+P4;{K|1+K*P5}','Ya te han dado Y. Solo te interesa lo que ocurre después.')),
+p('b) Vuelve a la entrada X',net(S('!K|1+K*P5','P4')),'Y = X-P5U;U = K(X-P5U) ⇒ U(1+K*P5) = KX;'+xz+' = {P4K|1+K*P5};K = '+a2,'El retorno parte de $U$, antes de $P4$. Cierra el lazo que incluye a $K$ y al final multiplica por $P4$.','El punto de toma marca el fin del lazo.',
+m('¿Qué señal vuelve al primer sumador, antes de aplicar el signo?','P5U;P5Z;P4P5Z','Sigue el cable hacia atrás desde P₅.')));
+const fig3=(k=0)=>graph(3,net(S(k?'!'+(k===2?'5':'10')+':A':'P1=f(X):A',L('P2=2','P3=1','-','B'))),k);
+item(1,ej(3),6,1,values,'Una ganancia que varía','a) Para $X=4$, calcula $A$, $B$ y $Z$. b) Si $Z=20/3$, halla $X$ en el tramo representado. La gráfica da la ganancia $P1$.',fig3(),
+m('Si la gráfica da $P1(X)$, ¿cómo obtienes la señal $A$?','A = X*P1(X);A = P1(X);A = X+P1(X)','La ordenada representa un multiplicador que actúa sobre la señal.'),
+p('Lee la gráfica',fig3(1),'P1(4) = 10;A = X*P1(X) = 4*10 = 40','Sube desde el valor 4 hasta la recta. La altura es la ganancia del primer bloque, que debes aplicar a la entrada.','Lee el eje vertical antes de multiplicar.',
+m('En $X=4$, ¿qué valor lees para la ganancia?','10;5;40','La recta pasa por el punto (2, 5).')),
+p('a) Resuelve el retorno',net(L('!2','1','-','B'),'A'),'B = 40-Z;Z = 2B;Z = 2(40-Z) ⇒ 3Z = 80;Z = {80|3};B = {40|3},   A = 40','El retorno vale $Z$. Sustituye la expresión de $B$ en $Z=2B$ y luego divide la salida entre 2 para recuperar $B$.','Después de despejar, recorre el camino al revés.',
+m('¿Qué ecuación combina las señales del sumador y el bloque de ganancia 2?','Z = 2(40-Z);Z = 2(40+Z);Z = 80-Z','Multiplica todo el paréntesis por la ganancia directa.')),
+p('b) Recupera la entrada',fig3(2),'P1(X) = {5|2}X;Z = {2|3}X*P1(X) = {5|3}X²;{20|3} = {5|3}X² ⇒ X² = 4 ⇒ X = 2','La pendiente es $10/4$. La raíz negativa queda fuera de la gráfica. Comprueba con $P1(2)=5$ y $A=10$, que dan $Z=20/3$.','Si cambia X, vuelve a leer la ganancia.',
+m('Como $P1$ crece proporcionalmente a $X$, ¿de qué potencia de $X$ depende $Z$?','X²;X;X³','La señal inicial se multiplica por una ganancia que también contiene X.')));
+const cmp4=(a='G1=5:A',b='Comp.:B',c='G2=5:C')=>net(D(a,S(b,c)));
+item(1,ej(4),6,1,values,'Un comparador con umbral','Para $X=1$, halla $A$, $B$, $C$ y $Z$. El comparador entrega $+1$ si su entrada es al menos 2 y $-1$ en caso contrario.',cmp4(),
+q('¿Cómo interviene el comparador en la rama inferior?','Elige uno de dos niveles según X;Resta dos unidades a X;Multiplica siempre por cinco','El umbral selecciona un caso de la definición.'),
+p('Calcula la rama superior',cmp4('!5:A=5'),'A = 5X = 5','La entrada se copia antes del primer amplificador. Así, la rama inferior también recibe el valor original $X=1$.','Una toma copia la señal.',
+m('¿Qué valor alcanza $A$?','5;1;6','El bloque superior multiplica por 5.')),
+p('Evalúa el comparador',cmp4('5:A=5','!Comp.:B=−1','!5:C=−5'),'1 < 2 ⇒ B = -1;C = 5B = -5','El comparador selecciona el nivel inferior. El segundo amplificador conserva el signo y multiplica la magnitud por cinco.','Primero decide, luego amplifica.',
+m('¿Qué entrega el comparador para una entrada de 1?','-1;1;0','Usa el tramo que corresponde a una entrada menor que 2.')),
+p('Suma las contribuciones',cmp4('!5:A=5','Comp.:B=−1','!5:C=−5'),'Z = A+C = 5+(-5) = 0','El sumador tiene dos signos positivos. Sumar una señal negativa reduce el total. Los valores junto a las flechas corresponden a $X=1$.','Sumar un negativo equivale a restar.',
+m('¿Qué operación realiza el último sumador?','5+(-5);5-(-5);5*(-5)','Separa el signo de la entrada al círculo del signo que ya trae C.')));
+item(1,ej(5),7,1,calc,'Dos caminos de retorno','Reduce el diagrama para expresar $Z$ en función de $X$.',custom('ret'),
+m('¿Qué ganancia total se aplica a $Z$ antes de volver al primer sumador?','P3(P2+P4);P2*P3*P4;P3+P2*P4','Las dos tomas de la línea superior ven la misma señal.'),
+p('Reconoce el paralelo',custom('ret',1),'U = P2Z+P4Z = (P2+P4)Z','Entre las dos tomas no hay ningún bloque. Por eso las dos reciben $Z$. Sus aportaciones se suman en el círculo inferior.',par,
+m('¿Qué señal entra tanto en $P2$ como en $P4$?','Z;X;P3Z','Sigue el cable superior desde cada toma hasta la salida.')),
+p('Aplica el bloque común',net(L('P1',['!P3','!P2+P4'])),'R = P3U = P3(P2+P4)Z;H = P3(P2+P4)','Las dos ramas ya se han unido cuando atraviesan $P3$ hacia la izquierda. El bloque multiplica la suma completa.',serie,
+m('Una vez sumadas las dos señales en $U$, ¿qué devuelve el bloque siguiente?','P3U;P3+U;U/P3','Las flechas de vuelta se leen de derecha a izquierda.')),
+p('Resuelve la realimentación',net('!P1|1+P1*H'),'Z = P1(X-HZ);Z(1+P1H) = P1X;'+xz+' = {P1|1+P1*P3(P2+P4)}','Sustituye $H$ en el lazo negativo. El único bloque de avance es $P1$.',neg,
+m('¿Qué denominador da el lazo exterior?','1+P1H;1-P1H;1+H','Lee el signo inferior en el primer sumador.')));
+const k6='{P3(1+P1*P2)|1-P3}';
+item(1,ej(6),7,2,calc,'Retornos de signo opuesto','Determina a) $Z/Y$ y b) $Z/X$. El sumador anterior a $P3$ recibe tres señales.',custom('plus'),
+q('¿Dónde se incorpora cada copia de la salida?','Z se suma antes de P₃ y P₄Z se resta al principio;Las dos se restan antes de P₃;Las dos se suman a la entrada X','Recorre cada rama desde la salida hasta su propio sumador.'),
+p('Reúne las entradas del sumador',custom('plus',1),'U = Y+P1*P2*Y+Z;U = (1+P1*P2)Y+Z','La rama de arriba es un cable y aporta una copia de $Y$. La central aporta $P1P2Y$ y la inferior suma $Z$.','Un cable cuenta como uno.',
+m('¿Qué señal llega por la rama superior al sumador de tres entradas?','Y;X;P1*P2*Y','La rama sale justo después del primer sumador.')),
+p('a) Cierra el lazo positivo',net(S('1+P1*P2',L('!P3','','+')),'Y'),'Z = P3[(1+P1*P2)Y+Z];(1-P3)Z = P3(1+P1*P2)Y;K = '+zy+' = '+k6,'Considera $Y$ como entrada. El retorno unitario se suma delante de $P3$, así que su producto se resta al despejar.',pos,
+m('¿Qué factor multiplica a $Z$ al pasar $P3Z$ a la izquierda?','1-P3;1+P3;1-P4','El término de retorno entró con signo positivo.')),
+p('Recupera el primer sumador',net(L('!K','P4','-','Y')),'Y = X-P4Z;Z = K(X-P4Z)','Sustituye lo calculado en el apartado a por $K$. Ahora solo queda una vuelta, esta vez negativa.','Cierra primero el lazo de dentro.',
+m('¿Qué relación define a $Y$?','Y = X-P4Z;Y = X+P4Z;Y = P4(X-Z)','Localiza el único bloque de la rama que regresa hasta la entrada.')),
+p('b) Sustituye y simplifica',net('!K|1+K*P4'),'(1+K*P4)Z = KX;'+xz+' = {K|1+K*P4};'+xz+' = {P3(1+P1*P2)|1-P3+P4*P3(1+P1*P2)}','Multiplica arriba y abajo por $1-P3$ para eliminar la fracción de $K$. También puedes escribir $1/(1/K+P4)$ cuando $K$ es distinto de cero.',neg,
+m('¿Qué expresión se obtiene al aislar $Z/X$?','{K|1+K*P4};{K|1-K*P4};{P4|1+K*P4}','El numerador es el avance. La vuelta exterior se resta al entrar.')));
+item(2,ex(1),8,0,proof,'Demostrar la fórmula del lazo','Demuestra que $Y/X=G/(1+GH)$ cuando el avance es $G$ y el retorno negativo es $H$.',net(L('G','H'),'X','Y'),
+m('¿Qué ecuación contiene ya toda la información del lazo?','Y = G(X-HY);Y = G(X+HY);Y = GX-HY','El bloque G multiplica la salida completa del sumador.'),
+p('Identifica el error',net(L('G','!H','-','E'),'X','Y'),'R = HY;E = X-R = X-HY','La rama de retorno toma la salida $Y$ y la multiplica por $H$. El sumador compara la referencia con ese valor.','Error igual a referencia menos medida.',
+m('¿Qué señal llega por abajo al sumador antes de aplicar el signo?','HY;HX;GY','El retorno empieza en la salida.')),
+p('Elimina el error',net(L('!G','H','-','E'),'X','Y'),'Y = GE = G(X-HY);Y = GX-GHY','Sustituye el valor del error en $Y=GE$. Distribuye la ganancia sobre ambos términos.','El factor de fuera multiplica a todos los de dentro.',
+m('¿Qué término aparece al distribuir $G$ sobre $-HY$?','-GHY;-HY;+GHY','Conserva el signo y multiplica los factores.')),
+p('Factoriza y despeja',net('!G|1+G*H','X','Y'),'Y+GHY = GX;Y(1+GH) = GX;'+yx+' = {G|1+GH}','Pasa el término negativo al otro lado. El primer término es $1$ vez $Y$. Divide por el factor común que acompaña a la salida y por la entrada.',neg,
+m('¿Qué coeficiente acompaña a $Y$ tras agruparla a la izquierda?','1+GH;1-GH;G+H','Escribe la primera Y como 1 por Y.')));
+drawLoop('x','P1','','-',ex(2),2,8);
+const top3=S('P3',L('P2')),t3='{P3*P2|1+P2}',b3='{P1|1+P1}';
+item(2,ex(3),8,1,draw,'Suma de dos lazos','Construye un diagrama para la siguiente suma de funciones. Utiliza la misma entrada en las dos ramas.',given(xz+' = '+t3+' + '+b3),
+q('¿Dónde debe quedar $P3$ para que solo aparezca en el numerador?','Fuera del lazo de P₂, en serie con él;En el retorno de P₂;Dentro del lazo de P₁','Cada bloque que participa en una vuelta aparece en el producto de esa vuelta.'),
+p('Separa los sumandos',net(D('!A','!B')),'A = '+t3+';B = '+b3+';Z = AX+BX','Asigna un bloque a cada fracción. Reparte $X$ y suma las dos salidas al final.',par,
+q('¿Qué estructura representa la suma exterior?','Dos ramas en paralelo;Una cadena de dos bloques;Un solo lazo positivo','Cada fracción aporta una parte independiente de la salida.')),
+p('Dibuja la rama superior',net(D(top3,'B')),'A = P3*{P2|1+P2}','La vuelta solo incluye a $P2$. Coloca $P3$ en serie a la entrada de ese lazo negativo unitario.','Solo lo que da la vuelta aparece debajo.',
+m('¿Qué bloque debe quedar dentro del primer lazo unitario?','P2;P3;P2*P3','Mira qué factor acompaña al 1 en el denominador superior.')),
+p('Completa la rama inferior',net(D(top3,L('!P1'))),'B = '+b3+';'+xz+' = '+t3+' + '+b3,'El segundo sumando es un lazo negativo unitario con avance $P1$. Los dos signos del último sumador son positivos.',neg,
+q('¿Cómo se conecta el retorno del lazo de $P1$?','Cable directo con signo negativo;Cable directo con signo positivo;A través de P₃ con signo positivo','Observa el signo que sigue al 1 en la segunda fracción.')));
+let g4='P1*P4',h4='P2*P3*P5',a4='{P1*P4|1+P1*P2*P3*P4*P5}';
+item(2,ex(4),8,2,draw,'Dos lazos anidados','Dibuja el diagrama para la fracción compuesta. Localiza la expresión que se repite.',given(xz+' = {'+a4+'|1+'+a4+'}'),
+q('Si $K$ representa toda la fracción pequeña, ¿qué estructura forma $K/(1+K)$?','Un lazo negativo unitario alrededor de K;Dos ramas que suman K y 1;Un lazo positivo con retorno K','Sustituye la fracción repetida por una única letra.'),
+p('Identifica el lazo exterior',net(L('!K')),'K = '+a4+';'+xz+' = {K|1+K}','La fracción interior aparece dos veces. El lazo externo utiliza una copia directa de la salida con signo negativo.','Lo repetido se puede nombrar.',
+m('¿Qué queda si llamas $K$ a la fracción repetida?','{K|1+K};{K|1-K};1+K','Sustituye las dos apariciones sin tocar ni el 1 ni el signo.')),
+p('Descompón el bloque interior',net(L(L('!P1*P4','!P2*P3*P5'))),'K = {G|1+GH};G = '+g4+';GH = P1*P2*P3*P4*P5 ⇒ H = '+h4,'Los factores del numerador van en el avance. En el retorno interior coloca los otros tres factores del producto.','Avance por retorno da la vuelta completa.',
+m('Si el avance interior es $P1P4$, ¿qué factores quedan para su retorno?',h4+';'+g4+';P2*P4*P5','Separa los factores del avance en el producto de cinco bloques.')),
+p('Abre las dos series',net(L(L(S('P1','P4'),['P2','P3','P5']))),'Z = G[(X-Z)-HZ];'+xz+' = {G|1+GH+G} = {K|1+K}','La salida vuelve a los dos sumadores. Por el interior regresa a través de $P5$, $P3$ y $P2$. Al primero vuelve sin pasar por bloques.','Dos restadores seguidos restan las dos vueltas.',
+m('¿Cuál es la ganancia del retorno más externo?','1;P1*P4;P2*P3*P5','Lee la expresión en K. En el denominador aparece 1 más K multiplicada por un factor implícito.')));
+const n6=L('P5','P6'),r6=L('P2',['P3','P4'],'-','Y'),b6='{P5|1+P5*P6}',a6='{P2|1+P2*P3*P4}';
+item(3,ex(6),9,2,calc,'Tres lazos en cascada','Obtén a) $Z/Y$ y b) $Z/X$. La letra $Y$ está situada a la salida del segundo sumador.',net(L(S('P1',r6,n6),'P7')),
+q('¿Qué parte del sistema debes recorrer si conoces el valor de $Y$?','P₂ y el lazo de P₅ con P₆;P₁ y el lazo de P₂ con P₃ y P₄;Todos los bloques incluido P₇','Inicia el recorrido justo en Y. Excluye los elementos que han producido esa señal.'),
+p('Reduce el lazo de salida',net(L(S('P1',r6,'!B'),'P7')),'V = P2Y;Z = P5(V-P6Z);B = {Z|V} = '+b6,'Llama $V$ a la salida de $P2$. Desde esa señal hasta $Z$ hay un lazo negativo con retorno $P6$.',neg,
+m('¿Cuál es el bloque equivalente del lazo de la derecha?',b6+';{P5|1-P5*P6};{P6|1+P5*P6}','El bloque de arriba está en el avance y el de abajo vuelve restando.')),
+p('a) Empieza exactamente en Y',net(S('!P2','B'),'Y'),'Z = B*P2Y;'+zy+' = {P2*P5|1+P5*P6}','Cuando $Y$ ya es conocida, $P3$ y $P4$ han intervenido antes del punto de partida. En el trayecto hacia $Z$ solo faltan $P2$ y $B$.','Si partes de Y, empieza en su flecha.',
+m('¿Qué factor multiplica a $B$ en $Z/Y$?','P2;P1*P2;{P2|1+P2*P3*P4}','El punto Y está después del sumador que recibe la vuelta P₃P₄.')),
+p('b) Reduce el otro lazo local',net(L(S('P1','!A','B'),'P7')),'A = '+a6+';K = P1*A*B','Para empezar en $X$ sí hay que incluir el lazo de $P2$. Sus dos bloques de vuelta van en serie. La cadena completa de avance se llama $K$.',serie,
+m('¿Qué producto recorre una vuelta alrededor de $P2$?','P2*P3*P4;P3+P4;P2*P7','Partiendo del segundo sumador, regresa a ese mismo punto.')),
+p('Cierra el retorno global',net(L('!K','P7')),'Z = K(X-P7Z);'+xz+' = {K|1+K*P7};K = P1*'+a6+'*'+b6,'Saca factor común en $Z+KP7Z=KX$. Los tres lazos quedan incluidos con su signo correcto.','De dentro hacia fuera, una vuelta cada vez.',
+m('¿Qué bloque devuelve la salida al primer sumador?','P7;P6;P3*P4','Busca el cable más largo, que nace en Z.')));
+const k7='(P2+P3)P5',d7='1+P3*P4+K*P6';
+item(3,ex(7),9,1,calc,'Retornos cruzados','Halla a) $Y/X$ y b) $Z/X$. En el cruce sin punto, los dos cables no se unen.',custom('cross'),
+q('¿Por qué hay que conservar la toma de $P3$ al simplificar?','P₄ recibe solo la salida de P₃;P₄ recibe la suma de P₂ y P₃;P₄ recibe directamente Z','Sigue el cable que entra en P₄ desde la derecha.'),
+p('Expresa la salida mediante Y',custom('cross',1),'Z = P5(P2Y+P3Y);K = '+k7+';Z = KY','Las dos ramas reciben $Y$ y se suman antes de $P5$. Conserva la señal $P3Y$ para calcular la primera vuelta.',par,
+m('¿Qué factor relaciona $Z$ con $Y$?',k7+';P2*P3*P5;P2+P3*P5','El último bloque se aplica a la suma completa.')),
+p('Escribe los dos retornos',custom('cross',2),'R1 = P4*P3Y;R2 = P6Z;Y = P1X-P3*P4Y-P6Z','La primera vuelta nace antes de sumar las ramas. La segunda nace en la salida. Ambas se restan antes de $Y$.','Un cruce sin punto deja pasar cada cable por separado.',
+m('¿Qué señal llega al primer restador desde $P4$?','P3*P4Y;P4Z;P2*P4Y','La toma de P₄ está justo después de P₃.')),
+p('a) Agrupa los términos con Y',net(S('P1',L('','!P3*P4+K*P6')),'X','Y'),'Y = P1X-(P3*P4+P6K)Y;D = '+d7+';'+yx+' = {P1|D}','Sustituye $Z=KY$. Al mover las dos restas a la izquierda aparece una suma de dos retornos más la unidad.','Expresa todas las vueltas con una sola incógnita.',
+m('¿Qué denominador queda al aislar $Y$?',d7+';1-P3*P4-K*P6;1+P1*P3*P4','Al cambiar de lado, ambos términos que se restaban se suman.')),
+p('b) Avanza hasta Z',net(S('P1|D:Y','!K')),'K = '+k7+';'+xz+' = K*'+yx+' = {P1(P2+P3)P5|1+P3*P4+(P2+P3)P5*P6}','Multiplica la relación anterior por el factor $K$ que lleva de $Y$ a $Z$. El denominador no cambia.',serie,
+m('Si $Y/X=P1/D$ y $Z=KY$, ¿cuánto vale $Z/X$?','{KP1|D};{P1|KD};{P1+K|D}','Sustituye Z por K veces Y en el numerador.')));
+item(3,ex(8),9,1,calc,'Un parámetro en dos bloques','a) Obtén $Z/X$. b) Halla los valores de $a$ para que la salida sea un tercio de la entrada, es decir, $Z=X/3$.',custom('param'),
+q('¿Qué comprobación debes hacer después de resolver la ecuación en $a$?','Ver si cada valor permite evaluar ambos bloques originales;Aceptar cualquier raíz del polinomio;Descartar por sistema todas las raíces negativas','Mira qué expresiones aparecen debajo de las fracciones del dibujo original.'),
+p('Expresa la vuelta mediante Y',custom('param',1),'Z = {2|a}Y;R = 5Y+3Z = (5+{6|a})Y','El retorno mezcla dos señales distintas. Expresa $Z$ mediante $Y$ para poder sumarlas. Los bloques exigen $a≠0$ y $a≠-1$.','Antes de sumar, usa la misma señal de referencia.',
+m('¿Qué expresión entra restando en el sumador de la izquierda?','5Y+3Z;5Z+3Y;5Y-3Z','Las dos entradas del sumador inferior son positivas.')),
+p('Despeja la señal intermedia',net(S(L('10|a+1','!5+6/a','-','','Y'),'2|a')),'Y = {10|a+1}[X-(5+{6|a})Y];(a+1)Y+50Y+{60|a}Y = 10X;(a²+51a+60)Y = 10aX','Multiplica primero por $a+1$. Agrupa los términos en $Y$ y multiplica por $a$ para quitar la fracción que queda.','Elimina un denominador cada vez.',
+m('¿Qué factor aparece al distribuir $10$ sobre la ganancia de retorno?','50+60/a;5+60/a;50+6/a','El 10 multiplica los dos sumandos.')),
+p('a) Pasa de Y a Z',net('!20|a²+51a+60'),'{Y|X} = {10a|a²+51a+60};'+xz+' = {2|a}*{10a|a²+51a+60} = {20|a²+51a+60}','El factor $a$ se cancela en el producto, pero los bloques originales siguen exigiendo que sea distinto de cero. El denominador final tampoco puede anularse.','Cancelar un factor no borra sus restricciones.',
+q('¿Cómo pasas de $Y/X$ a $Z/X$?','Multiplicar por $2/a$;Dividir por $2/a$;Sumar $2/a$','El último bloque actúa en serie con el equivalente anterior.')),
+p('b) Resuelve y comprueba',net('!1|3'),'{20|a²+51a+60} = {1|3};a²+51a+60 = 60 ⇒ a(a+51) = 0;a = 0   o   a = -51; a = -51 ⇒ Z/X = 20/60 = 1/3','La ecuación reducida tiene dos raíces. Solo $a=-51$ sirve para el diagrama, porque el bloque $2/a$ impide usar cero.','Prueba las raíces en el dibujo original.',
+m('Si la ganancia es $1/3$, ¿cuánto debe valer el denominador con numerador 20?','60;20/3;3/20','Multiplica en cruz antes de resolver el polinomio.')),
+'El solucionario incluye también $a=0$. Ese valor solo se obtiene con la expresión simplificada o como límite. El bloque original $2/a$ no está definido en cero.');
+const n9='P1*P2(1-P3)+P3';
+item(3,ex(9),10,1,calc,'Una vuelta con dos ramas','Simplifica el circuito y calcula $Z/X$. Sigue las flechas de la rama inferior para identificar el origen de cada señal.',custom('nine'),
+q('¿De dónde salen las dos señales que se comparan en la parte inferior?','De dos tomas de Z;Una de X y otra de Z;De la salida del primer sumador','Sigue hacia la derecha el cable conectado a la entrada de P₄.'),
+p('Reduce las ramas directas',custom('nine',1),'U = P1*P2;V = {P3|1-P3}','Arriba hay una serie. Abajo, la salida de $P3$ se suma a su propia entrada, de modo que el lazo local es positivo.',pos,
+m('¿Cuál es la ganancia del pequeño lazo de $P3$?','{P3|1-P3};{P3|1+P3};1+P3','Inspecciona el signo de la flecha que sube desde la salida de P₃.')),
+p('Suma en paralelo',net(L('!G','H')),'G = U+V = P1*P2 + {P3|1-P3};N = '+n9+';G = {N|1-P3}','El sumador de salida añade las dos ramas. Llama $H$ a la ganancia de la rama inferior completa. En el siguiente paso la calcularemos a partir de las dos tomas de $Z$.',par,
+m('¿Qué combinación corresponde a las dos entradas del sumador superior derecho?','U+V;U-V;U*V','Los signos del sumador de salida coinciden.')),
+p('Cierra el lazo del dibujo',net('!G|1+G(1-P4)'),'R = Z-P4Z = (1-P4)Z ⇒ H = 1-P4;Z = G[X-(1-P4)Z];'+xz+' = {G|1+G(1-P4)} = {N|1-P3+N(1-P4)};N = '+n9,'Al sustituir $G$, multiplica numerador y denominador por $1-P3$. El signo exterior es negativo, pero la señal que se resta es una diferencia.','Lee las conexiones antes que las letras sueltas.',
+m('En el diagrama inicial, ¿qué devuelve al primer restador el sumador de abajo?','Z-P4Z;Z+P4Z;Z-P4X','Las dos entradas proceden del cable de salida. La de abajo entra con signo menos.')),
+'El PDF muestra una X aislada junto a la rama inferior. Siguiendo las flechas, $P4$ recibe $Z$. Si $P4=1$, las dos señales del retorno se cancelan y queda $G$. El resultado impreso corresponde a una conexión distinta, que puedes comparar aquí.');
+const a10='{P1*P2|1-P1*P2*P3}',b10='{P4*P5|1+P4}',la10=L(S('P1','P2'),'P3','+');
+item(3,ex(10),10,1,draw,'Diferencia de dos sistemas','a) Dibuja el sistema $Y/X$ indicado. b) Obtén otro diagrama al restarle el segundo término para formar $Z/X$.', '<div class="given dual">'+math(yx+' = '+a10)+math(xz+' = '+a10+' - '+b10)+'</div>',
+q('¿Qué distingue el signo entre las fracciones del signo de un lazo?','El primero combina salidas y el segundo determina un retorno;Los dos describen el mismo retorno;Los dos obligan a conectar en serie','Observa si el signo está entre dos fracciones o dentro del denominador.'),
+p('a) Coloca la serie directa',net(S('!P1','!P2'),'X','Y'),'G = P1*P2;GH = P1*P2*P3','El numerador fija la serie de avance. El factor extra en la vuelta es $P3$.',serie,
+m('¿Qué ganancia lleva la cadena de avance del apartado a?', 'P1*P2;P1*P2*P3;P1+P2','Busca el producto que forma el numerador de Y/X.')),
+p('a) Añade el retorno',net(la10,'X','Y'),'Y = P1*P2(X+P3Y);'+yx+' = '+a10,'El signo menos del denominador proviene de sumar la señal de vuelta al entrar.',pos,
+q('¿Qué signo debe llevar la entrada de retorno de $P3$?','Positivo;Negativo;No debe haber retorno','Al despejar, el término que contiene la salida cambia de lado.')),
+p('b) Construye la segunda rama',net(S(L('P4'),'!P5'),'X','B'),'{B|X} = {P4|1+P4}*P5 = '+b10,'Cierra un lazo negativo unitario alrededor de $P4$. Sitúa $P5$ después de la toma del retorno.','Un factor que solo aparece arriba queda fuera de la vuelta.',
+m('¿Qué bloque queda fuera del lazo del segundo término?','P5;P4;P3','El denominador solo contiene 1 y P₄.')),
+p('b) Resta las dos salidas',net(D(la10,S(L('P4'),'P5'),'-')),'Z = Y-B;'+xz+' = '+a10+' - '+b10,'Alimenta ambos sistemas con $X$. Conecta la primera salida al signo positivo y la segunda al negativo del sumador final.',par,
+m('¿Qué debe hacer el último sumador?','Y-B;B-Y;Y+B','Conserva el orden en que aparecen las dos fracciones.')));
+const f11=(k=0)=>graph(11,net(S(k?'!f(X):A=3':'P1:A',L(L('P2','P3','-','C'),'P3','-','B'))),k);
+item(4,ex(11),10,2,values,'Dos restadores y un transductor','a) Expresa $Z$ en función de $X$. b) Para $X=2$, $P2=5$ y $P3=2$, halla $A$, $B$, $C$ y $Z$. La gráfica representa $A=f(X)$.',f11(),
+q('¿Qué diferencia hay entre leer aquí $A=f(X)$ y leer la ganancia de un bloque?','La gráfica da directamente A;La altura se multiplica siempre por X;La altura ya es la salida Z','El eje vertical lleva el nombre de la señal que sale del transductor.'),
+p('Combina las dos restas',net(S('P1:A',L('P2','!2P3','-','C'))),'B = A-P3Z;C = B-P3Z = A-2P3Z','Las dos ramas reciben la misma salida y aplican la misma ganancia. Cada sumador resta una copia.','Dos copias iguales dan el doble.',
+m('Si cada retorno vale $P3Z$, ¿qué señal entra en $P2$?','A-2P3Z;A-P3²Z;A','Las ramas de retorno son independientes y ambas se restan.')),
+p('a) Obtén la relación general',net(S('f(X):A','!P2|1+2P2*P3')),'Z = P2[A-2P3Z];(1+2P2*P3)Z = P2A;Z(X) = {P2*f(X)|1+2P2*P3}','Si representas el transductor como $A=P1X$, la expresión del libro es $Z/X=P1P2/(1+2P2P3)$. Para una curva por tramos es más claro trabajar directamente con $A=f(X)$.','Distingue la señal A de la ganancia A/X.',
+m('¿Qué factor multiplica a $Z$ al llevar las dos vueltas a la izquierda?','1+2P2*P3;1+P2*P3;1-2P2*P3','P₂ multiplica las dos restas antes de despejar.')),
+p('b) Lee la altura de la curva',f11(1),'X = 2 ⇒ A = f(2) = 3;Z = {5*3|1+2*5*2} = {15|21} = {5|7}','El punto está en la meseta. Usa la altura directamente como entrada del sistema reducido.','Cuando el eje dice A, la altura ya es A.',
+m('¿Qué valor tiene $A$ en la abscisa 2?','3;6;2','Sube desde X=2 hasta el tramo horizontal.')),
+p('b) Recupera B y C',net(S('f(X):A=3',L(L('!5','2','-','C'),'2','-','B'))),'B = 3-2*{5|7} = {11|7};C = {11|7}-2*{5|7} = {1|7};Z = 5C = {5|7}','Resta el retorno una vez para obtener $B$ y otra para obtener $C$. Comprueba que $5C$ coincide con $Z$.','Para revisar, avanza otra vez desde la entrada.',
+m('Con $Z=5/7$, ¿cuánto resta cada rama?','10/7;5/7;20/7','Cada rama multiplica Z por 2.')),
+'La solución abreviada del PDF omite $B$. El primer restador da $B=11/7$.');
+const f12=(k=0)=>graph(12,net(S(k?'!f(X):Y=3':'P1:Y',L(D('C:A',L('G=3','','-','','B')),'','-','E'))),k);
+item(4,ex(12),11,2,values,'Un umbral dentro del lazo','Para $X=3$, obtén $A$, $B$ y $Z$. La gráfica da $Y=f(X)$. El comparador entrega $A=1$ si $Y-Z≥5$ y $A=0$ si $Y-Z<5$. El bloque $G$ vale 3.',f12(),
+q('¿Qué garantiza que la solución de un comparador realimentado es válida?','Que el error calculado cumple el caso elegido;Que se toma siempre el nivel alto;Que se compara solo la entrada X con el umbral','Después de proponer un nivel, vuelve a calcular la entrada del comparador.'),
+p('Identifica el error',f12(1),'Y = f(3) = 3;E = Y-Z = 3-Z','La meseta de la gráfica da $Y=3$. El comparador y el lazo inferior reciben la salida del primer restador.','Sigue el cable que entra al comparador.',
+m('¿Qué señal se compara con el umbral de 5?','Y-Z;X;Y-B','El cable de vuelta exterior nace en la salida total.')),
+p('Reduce el lazo inferior',net(L(D('C:A','!3|4:B'),'','-','E'),'Y'),'B = 3(E-B);4B = 3E ⇒ B = {3|4}E;Z = A+B','El lazo inferior tiene retorno negativo unitario. El sumador de salida añade las dos ramas.',neg,
+m('¿Qué ganancia tiene el lazo inferior desde $E$ hasta $B$?','3/4;3;3/2','La ganancia directa es 3 y la de retorno es 1.')),
+p('Calcula los dos casos',net(L(D('A=0 o 1','3|4:B'),'','-','E'),'Y'),'E = 3-A-{3|4}E ⇒ 7E = 12-4A;A = 1 ⇒ E = {8|7} < 5;A = 0 ⇒ E = {12|7} < 5','Si supones $A=1$, el error resultante no alcanza 5. Con $A=0$ sí se cumple la condición que define ese nivel.','Supón, resuelve y verifica.',
+m('Al sustituir $Z=A+3E/4$ en $E=3-Z$, ¿qué igualdad resulta?','7E = 12-4A;7E = 12+4A;E = 12-4A','Multiplica ambos lados por cuatro y reúne las apariciones de E.')),
+p('Comprueba las tres señales',net(L('!3|4','','-','E'),'Y'),'A = 0;E = {12|7};B = {3|4}*{12|7} = {9|7};Z = A+B = {9|7};Y-Z = 3-{9|7} = {12|7} < 5','Como la rama superior entrega cero, el sumador final deja pasar solo $B$. El error vuelve a confirmar el nivel bajo.','La última cuenta debe confirmar la primera elección.',
+m('¿Qué nivel es coherente con un error inferior a 5?','A = 0;A = 1;A = 5','Vuelve a la definición por tramos del comparador.')),
+'El PDF termina con cotas. Al resolver cada supuesto se obtienen los valores concretos y se descarta el caso incompatible.');
+const f13=L(L(S('100','2|s(s+3)'),'1|s+2'));
+item(4,ex(13),11,1,calc,'Dos lazos en el dominio de s','Calcula $Y/X$ y desarrolla el denominador hasta obtener un polinomio en $s$.',net(f13,'X','Y'),
+m('¿Qué retorno total llega a los dos restadores consecutivos?','(1+{1|s+2})Y;{Y|s+2};(1-{1|s+2})Y','Las dos señales nacen en Y y se restan sucesivamente.'),
+p('Multiplica la cadena directa',net(L(L('!200|s(s+3)','1|s+2')),'X','Y'),'G = 100*{2|s(s+3)} = {200|s(s+3)}','No hay tomas ni sumadores entre los dos bloques del avance. Conserva el denominador factorizado.',serie,
+m('¿Qué numerador tiene el avance equivalente?','200;102;100','Multiplica la constante del primer bloque por el numerador del segundo.')),
+p('Une los retornos',net(L('200|s(s+3)','!1+1/(s+2)'),'X','Y'),'E = X-Y-{Y|s+2};H = 1+{1|s+2} = {s+3|s+2}','Ambos retornos salen de la misma señal $Y$. Suma sus ganancias y conserva un solo signo negativo en la entrada.','Dos restas seguidas equivalen a restar una suma.',
+m('¿A qué equivale el retorno exterior sin bloques?','1;0;s','Un cable transmite sin cambiar el valor.')),
+p('Elimina las fracciones internas',net('!G|1+GH','X','Y'),yx+' = {G|1+GH};'+yx+' = {200(s+2)|s(s+3)(s+2)+200(s+3)}','Multiplica el numerador y el denominador por $s(s+3)(s+2)$. En la parte de retorno quedan los factores $200(s+3)$.','Multiplica arriba y abajo por el mismo producto.',
+m('¿Qué producto elimina todos los denominadores internos?','s(s+3)(s+2);s+3;s(s+2)','Incluye los factores de G y de H.')),
+p('Desarrolla el polinomio',net('!200s+400|s³+5s²+206s+600','X','Y'),'s(s+3)(s+2) = s³+5s²+6s;200(s+3) = 200s+600;'+yx+' = {200s+400|s³+5s²+206s+600}','Suma los términos de igual potencia. El coeficiente lineal es $6+200$. Comprueba el término independiente evaluando el denominador en $s=0$.','Junta solo potencias iguales.',
+m('¿Cuál es el coeficiente de $s$ al sumar $6s$ y $200s$?','206;1200;205','Suma los dos coeficientes sin cambiar el exponente.')));
+item(4,ex(14),12,2,design,'Umbral de una alarma','El sensor da $E=X*10⁻³$ mV con $X$ en ppm. Si $Y≥1$ mV, el comparador entrega 5 V. Si $Y<1$ mV, entrega 0 V. a) Con $G=4$, halla el umbral de activación. b) Calcula la ganancia positiva mínima para 1 100 ppm.',net(S('S:E',L('G','','-','','Y'),'C'),'X','A'),
+q('¿En qué punto debe comprobarse el umbral de activación?','En Y, antes del comparador;En la salida de 5 V;Directamente en X sin convertir la señal','Distingue la señal que se compara de la que anuncia la alarma.'),
+p('Reduce el amplificador',net(S('S:E','!G|1+G:Y','C'),'X','A'),'Y = G(E-Y);Y = {G|1+G}E','El comparador está fuera del lazo. Solo la señal $Y$ se devuelve al restador. La salida de alarma se selecciona después.',neg,
+m('¿Cuál es la ganancia desde $E$ hasta $Y$?','G/(1+G);G;G/(1-G)','El retorno es unitario y negativo.')),
+p('a) Calcula la señal necesaria',net(S('S:E','!4|5:Y','C'),'X','A'),'Y = {4|5}E ≥ 1;E ≥ {5|4} = 1,25 mV','Usa el umbral de entrada al comparador. Los 5 V corresponden al estado de salida activado.','Umbral a la entrada, aviso a la salida.',
+m('Con $G=4$, ¿qué fracción de $E$ llega al comparador?','4/5;5/4;4','Sustituye G en la ganancia del lazo cerrado.')),
+p('a) Convierte a concentración',net(S('!0,001','4|5','C'),'X','A'),'0,001X ≥ 1,25;X ≥ 1 250 ppm','Divide por la sensibilidad del sensor en mV por ppm. Con 1 250 ppm se alcanza el umbral y la salida pasa a 5 V.','Para volver a la entrada, divide por la sensibilidad.',
+m('¿Qué operación convierte 1,25 mV en ppm?','1,25/0,001;1,25*0,001;1,25+0,001','Despeja X en E=0,001X.')),
+p('b) Ajusta la ganancia',net(S('S:E','!10|11:Y','C'),'X','A'),'X = 1 100 ppm ⇒ E = 1,1 mV;{1,1G|1+G} ≥ 1 ⇒ 1,1G ≥ 1+G;0,1G ≥ 1 ⇒ G ≥ 10;G = 10 ⇒ Y = 1 mV','La ganancia mínima es 10. Cualquier valor mayor también activa la alarma a esa concentración, aunque empezaría a hacerlo antes.','Para el mínimo, busca la igualdad en el umbral.',
+m('Con $E=1,1$ mV y $G>0$, ¿qué desigualdad expresa la activación?','1,1G ≥ 1+G;1,1G ≥ 5(1+G);1,1G ≤ 1+G','Multiplica la condición Y≥1 por el denominador positivo.')),
+'El PDF expresa la señal del sensor en mV y no explicita la unidad del umbral 1. Se usa 1 mV en Y, coherente con el resultado del libro. Los 5 V pertenecen a la salida del comparador. Es un modelo didáctico.');
+item(4,ex(15),12,2,design,'Control de velocidad de un motor','a) Representa el control de velocidad de un motor. El amplificador y el motor dan 500 rpm por voltio de error. El tacómetro y el divisor devuelven 8 mV por rpm. b) Calcula la velocidad $C$ para $E=6$ V.',custom('motor'),
+q('¿Qué debes comprobar para usar 500 rpm/V y 8 mV/rpm en el mismo lazo?','Que ambas tensiones estén en la misma unidad;Que las dos ganancias estén en rpm;Que la entrada se mida en rpm','La referencia y la medida se restan en un mismo punto.'),
+p('a) Identifica avance y medida',net(L('A','T','-','ε'),'E','C'),'C = A*ε;R = T*C;ε = E-R','Agrupa amplificador, motor y carga en el avance $A$. El tacómetro con su divisor forma el retorno $T$. La tensión medida $R$ se resta de la referencia $E$.','Más velocidad produce más medida y menos error.',
+q('Si la velocidad sube demasiado, ¿cómo debe actuar la medida sobre el error?','Reducirlo mediante una resta;Aumentarlo mediante una suma;No intervenir en la entrada','El sistema debe corregir el exceso de velocidad.')),
+p('Convierte los milivoltios',net(L('500','!0,008','-','ε'),'E','C'),'A = 500 rpm/V;T = {8|1 000} = 0,008 V/rpm;AT = 500*0,008 = 4','La referencia está en voltios. Divide por mil la sensibilidad en milivoltios. Al multiplicar ambas ganancias se cancelan las unidades.','De mili a unidad, divide por mil.',
+m('¿Cuántos voltios por rpm representan 8 mV por rpm?','0,008;0,08;8 000','Un voltio contiene 1 000 milivoltios.')),
+p('b) Calcula la velocidad',net('!100 rpm/V','E','C'),'C = 500(6-0,008C);5C = 3 000 ⇒ C = 600 rpm;{C|E} = {500|1+4} = 100 rpm/V','El lazo cerrado tiene una ganancia de 100 rpm por voltio. Con 6 V, el motor gira a 600 rpm.',neg,
+m('Con $AT=4$, ¿cuál es la ganancia en lazo cerrado, en rpm/V?','500/(1+4);500/4;500*4','La unidad en el denominador representa el término C inicial.')),
+p('Verifica el punto de trabajo',net(L('!500','!0,008','-','ε'),'E','C'),'R = 0,008*600 = 4,8 V;ε = 6-4,8 = 1,2 V;C = 500*1,2 = 600 rpm','Calcula el retorno y recorre el circuito de nuevo. La velocidad se reproduce exactamente, lo que confirma el resultado.','Una vuelta completa debe devolverte al punto de partida.',
+m('¿Qué tensión devuelve el sensor a 600 rpm?','4,8 V;1,2 V;6 V','Multiplica velocidad por sensibilidad del tacómetro.')));
+
+const lines={
+ book:'M12 6C8 3 5 4 2 4v15c3 0 6-1 10 2 4-3 7-2 10-2V4c-3 0-6-1-10 2Zm0 0v15',
+ left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',next:'M4 12h16m-7-7 7 7-7 7',down:'M6 9l6 6 6-6',
+ levels:'M4 19v-4m7 4v-9m7 9V5',sort:'M7 4v16m-4-4 4 4 4-4M13 5h8m-8 5h6m-6 5h4',
+ screen:'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',plus:'M6 12h12m-6-6v12',minus:'M6 12h12',
+ lock:'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2Zm2 0V7a4 4 0 0 1 8 0v3m-4 5v2',
+ layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+ flow:'M2 9h6v6H2zM16 3h6v6h-6zM16 15h6v6h-6zM8 12h4M16 6h-4v12h4',
+ list:'M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11',check:'M4 12l5 5L20 6',
+ close:'M6 6l12 12M6 18 18 6',reset:'M4 10a8.3 8.3 0 1 1 1.5 7M4 4v6h6',
+ tip:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9Zm1 4h4',
+ eye:'M2 12Q12 -4 22 12 12 28 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+ print:'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z',
+ filter:'M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ help:'M9 8a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 4h.01M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',
+ file:'M14 2H5v20h14V7l-5-5v5h5M9 12h6m-6 5h5',
+ hide:'M4 5l16 15M9 6q7-3 13 6l-3 4m-3 2Q8 21 2 12l3-4',
+};
+function ic(id,z=18){return '<svg width="'+z+'" height="'+z+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+lines[id]+'"/></svg>'}
+const logo='<svg viewBox="0 0 40 40" width="38" height="38" fill="none" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#5345df"/><path d="M12 20H20V12H29M20 20v8h9" stroke="white" stroke-width="2.2"/><rect x="7" y="16" width="9" height="8" rx="2" fill="white"/><rect x="25" y="8" width="9" height="8" rx="2" fill="white"/><rect x="25" y="24" width="9" height="8" rx="2" fill="#85f0da"/></svg>';
+const btn=(a,t,c='',label='',dis=false)=>'<button type="button" class="'+c+'" data-act="'+a+'" '+(label?'aria-label="'+label+'" title="'+label+'"':'')+(dis?' disabled':'')+'>'+t+'</button>';
+const tiny=(a,i,label,dis=false)=>btn(a,ic(i),'tiny',label,dis);
+const pad=n=>String(n).padStart(2,'0');
+const key='bloques.jl.2026.v1';
+let memory={};
+try{memory=JSON.parse(localStorage.getItem(key))||{}}catch{}
+let id=items[memory.id]?memory.id:0, state=items.map((it,j)=>Math.max(0,Math.min(Number(memory.state?.[j])||0,it.steps.length))),view=state[id],sort=!!memory.sort,filter='',quiz=null,compare=false,correct=false;
+const modal=$('#modal'),cur=()=>items[id],num=()=>cur().steps.length,progress=()=>state[id];
+let unlocked=items.map((a,i)=>!!memory.unlocked?.[i]&&state[i]===a.steps.length);
+let saveOK=true;
+function save(){try{localStorage.setItem(key,JSON.stringify({id,state,sort,unlocked}))}catch{saveOK=false}}
+save();
+function list(g=cur().group,fil=filter){
+ let li=items.filter(t=>t.group===g&&(!fil||t.type===fil));
+ return sort?li.sort((a,b)=>a.level-b.level||a.id-b.id):li
+}
+const route=()=>groups.flatMap((_,i)=>list(i,''));
+function adj(dir){
+ const seq=filter?list():route(),ix=seq.findIndex(e=>e.id===id);
+ return seq[ix+dir]?.id
+}
+function bars(l){return '<span class="bars lev'+l+'" aria-label="'+levels[l]+'" title="'+levels[l]+'"><i></i><i></i><i></i></span>'}
+function topbar(){
+ $('#bar').innerHTML='<div class="topin"><div class="brand">'+logo+'Bloques</div><nav aria-label="Secciones">'+groups.map((n,g)=>'<button data-act="group:'+g+'" '+(g===cur().group?'aria-current="page"':'')+'>'+n+'</button>').join('')+'</nav>'+btn('rules',ic('book')+'Reglas','btn rules','Guía rápida de reglas')+'</div>';
+ let nav=$('nav'),el=$('nav [aria-current]');nav.scrollLeft=el.offsetLeft-(nav.clientWidth-el.clientWidth)/2;
+}
+function rail(){
+ let all=list(cur().group,''),li=list(),d=items.filter(t=>state[t.id]===t.steps.length).length,done=all.filter(t=>state[t.id]===t.steps.length).length;
+ return '<div class="sidehead"><div class="between"><h2>Actividades</h2><span class="count">'+li.length+'</span></div>'+
+ '<div class="control"><label>'+ic('filter',17)+'<select id="types" aria-label="Tipo de problema"><option value="">Todos los tipos</option>'+[...new Set(all.map(t=>t.type))].map(t=>'<option '+(t===filter?'selected':'')+'>'+t+'</option>').join('')+'</select>'+ic('down',15)+'</label>'+
+ '<label class="sorting '+(sort?'chosen':'')+'" title="'+(sort?'De menor a mayor dificultad':'Orden del libro')+'">'+ic('sort',18)+'<select aria-label="Orden de las actividades" id="order"><option value="book">Orden del libro</option><option value="up" '+(sort?'selected':'')+'>Dificultad creciente</option></select></label></div>'+
+ (sort?'<button class="sortmsg" data-act="normal">Dificultad creciente '+ic('close',13)+'</button>':'')+'</div>'+
+ '<div class="activities">'+li.map(t=>{
+ let n=state[t.id],full=n===t.steps.length;return '<button class="activity '+(n?'started ':'')+(full?'done':'')+'" data-act="go:'+t.id+'" '+(t.id===id?'aria-current="true"':'')+'><span class="number">'+(full?ic('check',16):pad(t.id+1))+'</span><span class="ainfo"><span class="tref">'+t.ref+' <span>·</span> '+(n?n+'/':'')+t.steps.length+' pasos</span><b>'+t.title+'</b></span>'+bars(t.level)+'</button>'
+ }).join('')+'</div><div class="railfoot"><div class="between"><b>Tu progreso</b><strong>'+d+' / '+items.length+'</strong></div><div class="track"><i style="width:'+100*d/items.length+'%"></i></div><small>'+done+' de '+all.length+' en '+groups[cur().group]+'</small>'+(!saveOK?'<p>Progreso guardado solo durante esta sesión.</p>':'')+'</div>'
+}
+function heading(){
+ let t=cur(),a=adj(-1),b=adj(1),pos=(filter?list():route()).findIndex(i=>i.id===id)+1;
+ return '<div class="intro"><div class="between"><div class="meta"><span class="ref">'+t.ref+'</span><span class="pg">Pág. '+t.page+'</span><i></i><span>'+bars(t.level)+levels[t.level]+'</span></div>'+
+ '<div class="navbtn">'+tiny('prev','left','Actividad anterior',a==null)+'<span>'+pad(pos)+' <em>/</em> '+pad(filter?list().length:items.length)+'</span>'+tiny('next','right','Actividad siguiente',b==null)+'</div></div>'+
+ '<h1>'+t.title+'</h1><p>'+fmt(t.task)+'</p></div>'
+}
+function figure(v){return v?cur().steps[v-1].fig:cur().fig}
+function diagram(v,full=false){
+ let before=compare&&!full&&v>0,fig=figure(before?v-1:v),title=v===0?(cur().type===draw?'Función de partida':id===26?'Esquema de partida':'Diagrama inicial'):(before?'Antes del paso '+v:'Paso '+v+' de '+num());
+ return '<div class="diagram '+(full?'inside':'card'+(v?' current':''))+'"><div class="figtop"><span>'+ic('flow',18)+title+'</span><div>'+(v&&!full?btn('compare',ic('eye',15)+(before?'Ver después':'Ver antes'),'compare'):'')+tiny('zoom:'+(before?v-1:v),'screen','Ampliar diagrama')+'</div></div><div class="figure">'+fig+'</div></div>'
+}
+function progressBar(){
+ return '<div class="statusline"><span>'+progress()+' de '+num()+' pasos</span><div class="segments">'+cur().steps.map((s,i)=>'<i class="'+(i<progress()?'hit':'')+'"></i>').join('')+'</div></div>'
+}
+function solution(s,i,full=false){
+ return '<div class="solution"><div class="stephead"><span class="stepid">'+(correct&&!full?ic('check',17):i)+'</span><h3>'+(correct&&!full?'<span class="success">¡Correcto! </span>':'')+s.title+'</h3></div>'+
+ (full?diagram(i,true):'')+'<p>'+fmt(s.body)+'</p><div class="equations">'+s.eq.map(a=>'<div class="mathrow">'+math(a.trim())+'</div>').join('')+'</div>'+
+ '<div class="memo">'+ic('tip',19)+'<div><b>Para recordar</b> '+fmt(s.memo)+'</div></div></div>'
+}
+function studyNote(){
+ if(!cur().note)return '';
+ let alt='';
+ if(id===20)alt='<details><summary>¿Qué circuito daría el resultado impreso?</summary><p>'+fmt('Si el bloque $P4$ tomara la señal $R$ que sale del comparador inferior, en lugar de tomar $Z$, aparecería otro lazo negativo. Esta sería únicamente la rama de retorno, leída de $Z$ hacia $R$.')+'</p>'+net(L('','P4'),'Z','R')+'<div class="equations">'+['R = Z-P4R ⇒ R(1+P4) = Z','H = {R|Z} = {1|1+P4}',xz+' = {G|1+G/(1+P4)}',xz+' = {N(1+P4)|(1-P3)(1+P4)+N}'].map(x=>'<div class="mathrow">'+math(x)+'</div>').join('')+'</div><p>'+fmt('Con $P4=1$, esta variante daría $H=1/2$. Es otra forma de ver la diferencia.')+'</p></details>';
+ return '<div class="note"><b>Nota sobre el PDF</b><p>'+fmt(cur().note)+'</p>'+alt+'</div>'
+}
+function stepper(){
+ if(!progress())return '';
+ return '<div class="stepper">'+btn('view:0','Inicio',view===0?'on':'')+cur().steps.map((s,i)=>btn('view:'+(i+1),i+1,view===i+1?'on':i<progress()?'passed':'',i<progress()?'Ver paso '+(i+1):'Paso '+(i+1)+' pendiente',i>progress())).join('')+'<span class="grow"></span>'+tiny('reset','reset','Reiniciar actividad')+'</div>'
+}
+function actions(){
+ let done=progress()===num(),next=adj(1);
+ return '<div class="actions">'+(view==='all'?
+ (next!=null?btn('next','Siguiente actividad'+ic('next'),'btn primary'):btn('menu','Actividades'+ic('list'),'btn primary'))+btn('hide',ic('hide')+'Ocultar solución','btn')+btn('print',ic('print')+'Imprimir','btn'):
+ (view===num()&&done?'':btn('advance',(!progress()?'Empezar paso a paso':view<progress()?'Ver paso '+(view+1):'Siguiente paso')+ic('next',19),'btn primary'))+
+ btn('full',ic(unlocked[id]?'layers':'lock',17)+(unlocked[id]?'Ver todos los pasos':'Solución completa'),'btn '+(view===num()?'primary':''))+
+ (view===num()&&next!=null?btn('next','Siguiente actividad'+ic('next'),'btn'):'')+(view?btn('hide',ic('hide',16)+'Ocultar','textbtn'):''))+'</div>'
+}
+function guided(){
+ let pre='<div class="guide card'+(view>0&&!quiz?' single':'')+'" id="guide"><div class="between topline"><h2>'+ic('layers',22)+'Resolución guiada</h2>'+progressBar()+'</div>';
+ if(quiz){
+ let q=quiz.data;
+ return pre+'<div class="question"><div class="between"><span class="eyebrow">'+(quiz.all?'Reto final':'Pregunta · Paso '+(progress()+1))+'</span>'+'<div class="toolsq">'+btn('data',ic('file',15)+'Datos','textbtn see-data','Consultar enunciado y datos anteriores')+btn('cancel','Cancelar','textbtn')+'</div>'+'</div><h3 tabindex="-1" id="qt">'+fmt(q.text)+'</h3><div class="options">'+quiz.order.map((n,i)=>'<button data-act="answer:'+i+'"><span>'+'ABC'[i]+'</span><span>'+fmt(q.opts[n])+'</span></button>').join('')+'</div><div id="feedback" role="status"></div></div></div>'
+ }
+ if(view==='all')return pre+'<div class="all">'+(correct?'<div class="success pass">'+ic('check')+' ¡Correcto! Ya puedes revisar todos los pasos.</div>':'')+btn('hide',ic('hide',16)+'Ocultar solución','textbtn hideall')+cur().steps.map((s,i)=>solution(s,i+1,true)).join('')+studyNote()+'</div>'+actions()+'</div>';
+ return pre+stepper()+(view?solution(cur().steps[view-1],view)+(view===num()?studyNote():''):'<p class="lead">'+(progress()?'Selecciona un paso desbloqueado o continúa donde lo dejaste.':'Acierta una pregunta de tres opciones para descubrir cada paso.')+'</p>')+actions()+'</div>'
+}
+function fitRows(){
+ for(let row of $$('.mathrow')){
+  row.style.fontSize='';
+  const t=row.firstElementChild,available=row.clientWidth;
+  if(available>0&&t.scrollWidth>available-2)row.style.fontSize=Math.max(14,Math.floor(10*parseFloat(getComputedStyle(row).fontSize)*(available-4)/t.scrollWidth)/10)+'px';
+ }
+}
+addEventListener('resize',fitRows);document.addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS')fitRows()},true);
+function show(where='top'){
+ let stage=$('#stage');
+ topbar();$('#rail').innerHTML=rail();
+ stage.innerHTML='<div id="lesson">'+btn('menu',ic('list')+groups[cur().group]+ic('down',15),'menu')+heading()+diagram(view==='all'?0:view)+guided()+'<div class="endline"><span>Álgebra de diagramas de bloques</span><span>'+groups[cur().group]+' · Pág. '+cur().page+'</span></div></div>';
+ document.title=cur().title+' · Bloques';
+ fitRows();
+ if(where==='top')window.scrollTo(0,0);
+ if(where==='guide'){
+  if(quiz)$('#qt').focus({preventScroll:true});
+  let g=$('#guide').getBoundingClientRect(),t=$('#bar').offsetHeight+14,dy=Math.min(g.top-t,g.bottom-window.innerHeight+24);
+  if(dy>0||g.top<t)window.scrollBy(0,dy)
+ }
+ if(where==='step'){
+  let a=$('.diagram').getBoundingClientRect(),g=$('#guide').getBoundingClientRect(),top=$('#bar').offsetHeight+12;
+  let dy=a.top-top;
+  if(a.top<top||g.bottom>window.innerHeight)window.scrollBy(0,dy);
+ }
+ if(where==='all')$('#guide').scrollIntoView({block:'start'});
+}
+function go(next,keep=false){
+ if(next==null)return;
+ if(modal.open)modal.close();if(!keep)filter='';id=next;view=state[id];compare=false;correct=false;quiz=null;save();show()
+}
+function ask(all){
+ if(all&&unlocked[id]){view='all';correct=false;compare=false;show('all');return}
+ if(!all&&progress()>=num())return;
+ let resume=view;compare=false;correct=false;view=all?0:progress();let order=[0,1,2];
+ for(let i=2;i>=1;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ quiz={all,order,resume,data:all?cur().challenge:cur().steps[progress()].quiz};show('guide')
+}
+function answer(i,b){
+ if(!quiz)return;
+ if(quiz.order[i]!==0){
+  b.classList.add('wrong');b.disabled=true;$('#feedback').innerHTML=ic('tip',19)+'<span><b>Inténtalo de nuevo.</b> '+fmt(quiz.data.hint)+'</span>';
+  let f=$('#feedback').getBoundingClientRect();if(f.bottom>innerHeight-12)window.scrollBy(0,f.bottom-innerHeight+25);$('.options button:not(:disabled)')?.focus({preventScroll:true});return
+ }
+ let all=quiz.all;if(all)unlocked[id]=true;state[id]=all?num():progress()+1;view=all?'all':progress();correct=true;quiz=null;compare=false;save();show(all?'all':'step');
+ $('#announce').textContent='Respuesta correcta. '+(all?'Solución completa.':'Paso '+view+'. '+cur().steps[view-1].title);
+ $('.solution h3').setAttribute('tabindex','-1');$('.solution h3').focus({preventScroll:true})
+}
+function popup(title,body,kind=''){
+ modal.className=kind;modal.innerHTML='<div class="mtop"><h2 id="modal-title">'+title+'</h2>'+tiny('close','close','Cerrar')+'</div>'+body;
+ modal.setAttribute('aria-labelledby','modal-title');if(!modal.open)modal.showModal();modal.scrollTop=0;
+}
+const ruleData=[
+ ['Bloques en serie',S('P1','P2','P3'),'P1*P2*P3','En fila, multiplica. Si hay una toma intermedia, conserva su señal.'],
+ ['Ramas en paralelo',D('P1','P2'),'P1+P2','Entrada común, salidas con signo. Si abajo hay un menos, queda P₁ − P₂.'],
+ ['Retorno negativo unitario',L('P'),'{P|1+P}','La salida vuelve sin bloque y se resta. Un cable equivale a uno.'],
+ ['Retorno negativo',L('G','H'),'{G|1+GH}','Se resta al entrar, se suma al despejar. El numerador contiene solo el avance.'],
+ ['Retorno positivo unitario',L('P','','+'),'{P|1-P}','Se suma la salida completa en la entrada.'],
+ ['Retorno positivo',L('G','H','+'),'{G|1-GH}','Se suma al entrar, se resta al despejar.'],
+ ['Solo retorno negativo',L('','P'),'{1|1+P}','En el camino directo solo hay un cable. El avance vale uno.'],
+ ['Solo retorno positivo',L('','P','+'),'{1|1-P}','El bloque está en la vuelta y el signo de entrada es positivo.']
+];
+function rules(){
+ popup('Guía de reglas','<div class="rulebody"><p>El punto copia la señal. El círculo Σ combina las entradas con los signos indicados. Las flechas muestran el sentido del recorrido. Los bloques resaltados en verde indican dónde se aplica el paso.</p><div class="rulegrid">'+ruleData.map(([n,v,e,t],i)=>'<section><h3>'+(i+1)+'. '+n+'</h3>'+net(v)+'<div>'+math(xz+' = '+e)+'</div><p>'+t+'</p></section>').join('')+'</div><p>Estas identidades se aplican a bloques lineales y a expresiones definidas. Comprueba los denominadores y distingue una ganancia de una curva de salida.</p><p class="source">Material de partida · Álgebra de diagrama de bloques, 12 páginas. Se respeta la numeración de cada sección. La serie final salta del 4 al 6 en el PDF. La dificultad indicada es orientativa.</p></div>','guidebook')
+}
+let scale=1;
+function scaleFig(delta){
+ scale=Math.max(1,Math.min(4,scale+delta));let art=$('.zoomart');art.style.width=(100*scale)+'%';art.style.setProperty('--mag',scale);$('#percent').textContent=Math.round(100*scale)+' %';$('.tools button:first-child').disabled=scale===1;$('.tools button:last-child').disabled=scale===4
+}
+function menu(){popup(groups[cur().group],'<div id="mobrail">'+rail().replaceAll('id="types"','id="mobtypes"').replaceAll('id="order"','id="moborder"')+'</div>','drawer')}
+document.addEventListener('change',e=>{
+ let s=e.target;
+ if(s.tagName!=='SELECT')return;
+ if(s.id.endsWith('order')){sort=s.value==='up';save();show();if(modal.open)menu()}
+ if(s.id.endsWith('types')){filter=s.value;let next=list().find(t=>t.id===id)||list()[0];if(next.id!==id)go(next.id,true);else show();if(s.id==='mobtypes'&&!modal.open)menu();else if(modal.open)menu()}
+});
+document.addEventListener('click',e=>{
+ if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();return}
+ let b=e.target.closest('button[data-act]');if(!b||b.disabled)return;
+ let [a,j]=b.dataset.act.split(':'),n=Number(j);
+ switch(a){
+ case 'go':go(n,true);break;
+ case 'group':go(list(n,'')[0].id);break;
+ case 'prev':case 'next':go(adj(a==='next'?1:-1),true);break;
+ case 'view':if(n>progress())ask(false);else{view=n;quiz=null;compare=correct=false;show(n?'step':'top')}break;
+ case 'normal':sort=false;save();show();if(modal.open)menu();break;
+ case 'advance':if(view<progress()){view++;correct=compare=false;show('step')}else ask(false);break;
+ case 'full':ask(true);break;
+ case 'answer':answer(n,b);break;
+ case 'cancel':case 'hide':view=a==='hide'?0:quiz.resume;quiz=null;correct=compare=false;show(view?'step':'top');break;
+ case 'compare':compare=!compare;show('stay');$('.compare')?.focus({preventScroll:true});break;
+ case 'data':popup('Datos del problema','<div class="databody"><h3>'+cur().title+'</h3><p>'+fmt(cur().task)+'</p>'+diagram(0,true)+(progress()&&!quiz?.all?'<h3>Pasos anteriores</h3>'+cur().steps.slice(0,progress()).map((s,i)=>'<p>'+(i+1)+'. '+s.title+'</p><div class="equations">'+s.eq.map(a=>'<div class="mathrow">'+math(a.trim())+'</div>').join('')+'</div>').join(''):'')+'</div>','guidebook');fitRows();break;
+ case 'menu':menu();break;
+ case 'rules':rules();break;
+ case 'zoom':popup(cur().ref+' · '+(n?'Paso '+n:'Inicio'),'<div class="tools">'+tiny('shrink','minus','Reducir')+'<b id="percent"></b>'+tiny('enlarge','plus','Ampliar')+'</div><div class="zoomscroll"><div class="zoomart">'+figure(n)+'</div></div>','wide');scale=1;scaleFig(0);break;
+ case 'enlarge':case 'shrink':scaleFig(a==='enlarge'?.5:-.5);break;
+ case 'reset':popup('Reiniciar actividad','<div class="confirm"><p>Se volverán a ocultar los pasos de esta actividad. El progreso de las demás se conserva.</p><div class="actions">'+btn('close','Cancelar','btn')+btn('startover','Reiniciar','btn primary')+'</div></div>');break;
+ case 'startover':state[id]=0;unlocked[id]=false;go(id,true);break;
+ case 'close':modal.close();break;
+ case 'print':window.print();break
+ }
+});
+show();
+
+</script>
+</body></html>
